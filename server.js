@@ -1414,7 +1414,7 @@ const server = http.createServer((req, res) => {
         const payload = JSON.parse(body);
         const { name, email, phone, bio, avatar } = payload;
         
-        const user = db.users.find(u => u.id === 'emp-101');
+        const user = db.users.find(u => u.email === email) || db.users.find(u => u.id === 'emp-101');
         if (!user) {
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ success: false, message: 'Active user context not found.' }));
@@ -1428,7 +1428,7 @@ const server = http.createServer((req, res) => {
         if (bio !== undefined) user.bio = bio;
         if (avatar !== undefined) user.avatar = avatar;
 
-        logDiagnostic('PROFILE_UPDATE', 'SUCCESS', `Personal details updated for Elon Musk: ${user.name} (${user.email})`);
+        logDiagnostic('PROFILE_UPDATE', 'SUCCESS', `Personal details updated for user: ${user.name} (${user.email})`);
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: true, user }));
@@ -1469,6 +1469,105 @@ const server = http.createServer((req, res) => {
       } catch (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Verification transaction failed.' }));
+      }
+    });
+    return;
+  }
+
+  // =========================================================================
+  // API: USER ACCOUNT TERMINATION & SECURE PURGING
+  // =========================================================================
+  if (parsedUrl.pathname === '/api/user/delete' && method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body);
+        const { email, password } = payload;
+
+        if (!email || !password) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'Email and password parameters must be provided.' }));
+          return;
+        }
+
+        const userIdx = db.users.findIndex(u => u.email === email);
+        if (userIdx === -1) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'User context not found.' }));
+          return;
+        }
+
+        const user = db.users[userIdx];
+        const isDefaultMock = email === 'elon@acme.com' && (password === 'elon' || password === '123456');
+        const matches = user.password === password || isDefaultMock;
+
+        if (!matches) {
+          res.writeHead(403, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'Authorization rejected: Incorrect account password.' }));
+          return;
+        }
+
+        // Delete user record from monolith database
+        db.users.splice(userIdx, 1);
+        logDiagnostic('AUTH_DELETE', 'SUCCESS', `User account permanently deleted: ${user.name} (${email})`);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Deletion failed.' }));
+      }
+    });
+    return;
+  }
+
+  // =========================================================================
+  // API: USER ACCOUNT SIGNUP & REGISTRATION (FIREBASE INTEGRATION SYNC)
+  // =========================================================================
+  if (parsedUrl.pathname === '/api/auth/register' && method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body);
+        const { name, email, password } = payload;
+
+        if (!name || !email) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'Invalid name or email parameters.' }));
+          return;
+        }
+
+        const exists = db.users.find(u => u.email === email);
+        if (exists) {
+          res.writeHead(409, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'User with this email already exists.' }));
+          return;
+        }
+
+        const newUser = {
+          id: `emp-${Date.now()}`,
+          email,
+          name,
+          phone: '',
+          avatar: name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase(),
+          bio: 'Corporate member of Apex Enterprise Suite.',
+          verified: false,
+          department: 'General Staff',
+          ssn_hash: 'SSN-XX-XXXX',
+          joining_date: new Date().toISOString().substring(0, 10),
+          password
+        };
+        db.users.push(newUser);
+
+        logDiagnostic('AUTH_REGISTER', 'SUCCESS', `Newly registered user synced: ${name} (${email})`);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, user: newUser }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Registration sync failed.' }));
       }
     });
     return;
