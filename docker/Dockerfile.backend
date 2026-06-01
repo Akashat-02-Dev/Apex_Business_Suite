@@ -1,0 +1,46 @@
+# =========================================================================
+# STAGE 1: DEPENDENCY BUILDER
+# =========================================================================
+FROM node:18-alpine AS builder
+
+WORKDIR /usr/src/app
+
+# Copy essential package declarations
+COPY package*.json ./
+COPY tsconfig*.json ./
+
+# Install packages with full dev dependencies for building
+RUN npm ci
+
+# Copy full application codebases
+COPY . .
+
+# Compile TypeScript into production-ready JavaScript bundle (/dist)
+RUN npm run build
+
+# Remove development dependencies to keep final image size light
+RUN npm prune --production
+
+# =========================================================================
+# STAGE 2: PRODUCTION RUNTIME ENVIRONMENT
+# =========================================================================
+FROM node:18-alpine AS runner
+
+WORKDIR /usr/src/app
+
+# Enforce secure node runtime environments
+ENV NODE_ENV=production
+
+# Create non-root system user for security isolation
+USER node
+
+# Copy compiled JavaScript bundles and production node dependencies
+COPY --chown=node:node --from=builder /usr/src/app/package*.json ./
+COPY --chown=node:node --from=builder /usr/src/app/node_modules ./node_modules
+COPY --chown=node:node --from=builder /usr/src/app/dist ./dist
+
+# Standard NestJS port allocation
+EXPOSE 3000
+
+# Execute server bundle
+CMD ["node", "dist/main"]

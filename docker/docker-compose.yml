@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # =========================================================================
+  # REVERSE PROXY & BALANCER: TRAEFIK
+  # =========================================================================
+  traefik:
+    image: traefik:v2.9
+    container_name: apex-ingress-balancer
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.myresolver.acme.tlschallenge=true"
+      - "--certificatesresolvers.myresolver.acme.email=admin@apex-enterprise.com"
+      - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "letsencrypt:/letsencrypt"
+    networks:
+      - apex-network
+
+  # =========================================================================
+  # BACKEND SERVICE CONTAINER (MODULAR MONOLITH)
+  # =========================================================================
+  backend:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.backend
+    container_name: apex-backend-service
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=super-secure-apex-monolith-secret-key
+      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=postgresql://postgres_user:postgres_pass@postgres-db:5432/apex_suite?sslmode=disable
+    depends_on:
+      - postgres-db
+      - redis
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend.rule=Host(`api.apex-enterprise.com`)"
+      - "traefik.http.routers.backend.entrypoints=websecure"
+      - "traefik.http.routers.backend.tls.certresolver=myresolver"
+      - "traefik.http.services.backend.loadbalancer.server.port=3000"
+    networks:
+      - apex-network
+
+  # =========================================================================
+  # MULTI-TENANT HIGH-SPEED STORAGE: POSTGRESQL
+  # =========================================================================
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: apex-tenant-postgres
+    environment:
+      - POSTGRES_USER=postgres_user
+      - POSTGRES_PASSWORD=postgres_pass
+      - POSTGRES_DB=apex_suite
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+    networks:
+      - apex-network
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "work_mem=16MB", "-c", "max_connections=200"]
+
+  # =========================================================================
+  # CACHING & PUB-SUB BROKER: REDIS
+  # =========================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: apex-cache-broker
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    networks:
+      - apex-network
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+volumes:
+  pgdata:
+  redisdata:
+  letsencrypt:
+
+networks:
+  apex-network:
+    driver: bridge

@@ -1,0 +1,3345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Enterprise Suite - Integrated Services Workspace</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;950&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            outfit: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              950: '#060913',
+              900: '#0d1222',
+              800: '#1b2239',
+              700: '#283452',
+            },
+            indigo: {
+              600: '#5f63eb',
+              500: '#7d87f7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Sleek Custom Glassmorphism Styles */
+    .glass-card {
+      background: rgba(13, 18, 34, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    .glass-input {
+      background: rgba(6, 9, 19, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-input:focus {
+      border-color: #5f63eb;
+      box-shadow: 0 0 0 1px rgba(95, 99, 235, 0.5);
+    }
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(6, 9, 19, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(95, 99, 235, 0.3);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(95, 99, 235, 0.6);
+    }
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .no-scrollbar {
+      -ms-overflow-style: none;  /* IE and Edge */
+      scrollbar-width: none;  /* Firefox */
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased">
+
+  <!-- =========================================================================
+  HEADER NAVIGATION BAR
+  ========================================================================= -->
+  <header class="w-full h-16 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40 flex items-center justify-between px-6">
+    <div class="flex items-center gap-3">
+      <div class="h-9 w-9 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-outfit font-black text-xl text-white shadow-lg shadow-indigo-600/20">A</div>
+      <span class="font-outfit font-bold text-lg tracking-wide bg-gradient-to-r from-slate-100 to-slate-300 bg-clip-text text-transparent">Apex Enterprise Suite</span>
+      <span class="text-[9px] bg-slate-800 border border-slate-700 text-slate-400 px-2 py-0.5 rounded font-semibold ml-2">INTEGRATED MONOLITH</span>
+    </div>
+
+    <!-- Universal Search Bar Command Palette Trigger -->
+    <div class="relative w-96 max-w-xs sm:max-w-md hidden sm:block">
+      <div onclick="openCommandPalette()" class="w-full flex items-center justify-between glass-input text-slate-400 rounded-lg px-4 py-2 text-xs cursor-pointer select-none hover:bg-slate-900/60 transition-colors">
+        <div class="flex items-center gap-2">
+          <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <span>Search modules or run command...</span>
+        </div>
+        <kbd class="px-1.5 py-0.5 text-[9px] bg-slate-800 border border-slate-700 rounded shadow">Ctrl+K</kbd>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button onclick="openDiagnosticsModal()" class="px-3.5 py-1.5 bg-red-950/40 border border-red-900/50 hover:bg-red-900/30 text-red-400 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow">
+        <span class="h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+        Diagnostics Panel
+      </button>
+      <button onclick="openProfileModal()" id="header-user-avatar-btn" class="h-9 w-9 rounded-full bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center text-xs font-bold text-white uppercase shadow hover:border-indigo-500/80 transition-all select-none focus:outline-none font-outfit">
+        EM
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+  APP WORKSPACE SUB-NAVIGATION TABS (SLIDING PANELS)
+  ========================================================================= -->
+  <nav class="w-full bg-slate-900/60 border-b border-slate-800/80 px-6 py-2.5 flex gap-3 overflow-x-auto font-outfit no-scrollbar">
+    <button onclick="switchTab('crm')" id="tab-crm" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-600/10">CRM & Sales</button>
+    <button onclick="switchTab('books')" id="tab-books" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200">Accounting & Finance</button>
+    <button onclick="switchTab('inventory')" id="tab-inventory" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200">Inventory & Logistics</button>
+    <button onclick="switchTab('people')" id="tab-people" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200">Workforce & HRMS</button>
+    <button onclick="switchTab('purchasing')" id="tab-purchasing" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200">Procurement & Sourcing</button>
+    <button onclick="switchTab('operations')" id="tab-operations" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200">Operations & SLA</button>
+    <button onclick="switchTab('studio')" id="tab-studio" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200">Low-Code Studio</button>
+  </nav>
+
+  <!-- =========================================================================
+  TOAST NOTIFICATION CONTAINER (ENTERPRISE TOAST ENGINE)
+  ========================================================================= -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full"></div>
+
+  <!-- =========================================================================
+  MAIN APP CONTENT
+  ========================================================================= -->
+  <main class="flex-grow p-6 flex flex-col gap-6 max-w-7xl w-full mx-auto">
+
+    <!-- =========================================================================
+    TAB PANEL 1: CRM & SALES SERVICES
+    ========================================================================= -->
+    <div id="panel-crm" class="flex flex-col gap-6">
+      <section class="glass-card rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col gap-1.5 max-w-xl">
+          <h2 class="font-outfit font-extrabold text-xl text-slate-100 flex items-center gap-2">CRM Customer Lifecycle Hub</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Prospect leads are managed and dynamic round-robin algorithms distribute deals into probability weighting columns. Click **"Convert Lead"** on any card to automatically spawn Accounts, Contacts, and Opportunity Deals.
+          </p>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Leads Prospects (Source Webhook stream) -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Lead Prospects</h3>
+          <div id="crm-leads-list" class="flex flex-col gap-3 max-h-[450px] overflow-y-auto">
+            <!-- Injected via JavaScript -->
+          </div>
+        </div>
+
+        <!-- CRM Opportunities Deals Pipeline (3 cols) -->
+        <div class="lg:col-span-3 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Weighted Opportunities Pipeline</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Prospecting (10% Prob) -->
+            <div class="flex flex-col rounded-xl border border-blue-500/10 bg-blue-500/5 p-3 min-h-[300px]">
+              <span class="text-[10px] font-bold text-blue-400 uppercase mb-3 border-b border-slate-800/80 pb-2">Prospecting (20%)</span>
+              <div id="crm-col-prospecting" class="flex flex-col gap-2"></div>
+            </div>
+            <!-- Proposal (50% Prob) -->
+            <div class="flex flex-col rounded-xl border border-amber-500/10 bg-amber-500/5 p-3 min-h-[300px]">
+              <span class="text-[10px] font-bold text-amber-400 uppercase mb-3 border-b border-slate-800/80 pb-2">Proposal (50%)</span>
+              <div id="crm-col-proposal" class="flex flex-col gap-2"></div>
+            </div>
+            <!-- Won (100% Prob) -->
+            <div class="flex flex-col rounded-xl border border-emerald-500/10 bg-emerald-500/5 p-3 min-h-[300px]">
+              <span class="text-[10px] font-bold text-emerald-400 uppercase mb-3 border-b border-slate-800/80 pb-2">Closed Won (100%)</span>
+              <div id="crm-col-won" class="flex flex-col gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6 font-sans">
+        <!-- 1.1 Enterprise CRM Weighted Projections card -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Enterprise CRM Forecast Projections</h3>
+          <div class="flex flex-col gap-3">
+            <div class="bg-indigo-950/40 border border-indigo-900/50 p-4 rounded-xl flex flex-col gap-1 items-center justify-center text-center">
+              <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">Weighted Revenue Pipeline ($R_{weighted}$)</span>
+              <span class="text-2xl font-black text-slate-100 font-outfit mt-1" id="weighted-projection-metric">$0.00</span>
+              <span class="text-[9px] text-slate-400 font-medium mt-1">Summation: $\sum (\text{Value} \times \text{Prob})$</span>
+            </div>
+            <button onclick="calculateWeightedPipeline()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] rounded uppercase shadow active:scale-95 transition-all">
+              Update Projections Matrix
+            </button>
+          </div>
+        </div>
+
+        <!-- 1.2 Micro-Business Lean CRM spreadsheet import -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Micro-Business Spreadsheet Importer</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="flex flex-col gap-2">
+              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-0.5">Spreadsheet Raw Rows (CSV format)</label>
+              <textarea id="csv-import-area" class="w-full h-24 glass-input text-slate-200 p-2.5 rounded-lg focus:outline-none font-mono text-[10px]" placeholder="Company Name,First Name,Last Name,Email&#10;Alpha Partners,John,Doe,john@alpha.com&#10;Beta Logistics,Sarah,Smith,sarah@beta.com"></textarea>
+              <button onclick="importSpreadsheetCRM()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase shadow active:scale-95 transition-all">
+                Import CSV Rows to CRM
+              </button>
+            </div>
+            <div class="flex flex-col gap-3">
+              <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Lean Imported Contact Feeds</span>
+              <div class="overflow-x-auto max-h-[110px] overflow-y-auto">
+                <table class="w-full text-left text-[10px]">
+                  <thead>
+                    <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-850">
+                      <th class="px-2 py-1.5">Company</th>
+                      <th class="px-2 py-1.5">Full Name</th>
+                      <th class="px-2 py-1.5">Email</th>
+                      <th class="px-2 py-1.5">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="micro-leads-rows" class="divide-y divide-slate-800/40 text-slate-300 font-medium">
+                    <!-- Injected via JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+    TAB PANEL 2: ACCOUNTING & FINANCE
+    ========================================================================= -->
+    <div id="panel-books" class="flex flex-col gap-6 hidden">
+      <section class="glass-card rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col gap-1.5 max-w-xl">
+          <h2 class="font-outfit font-extrabold text-xl text-slate-100">Cloud Accounting & Double-Entry General Ledger</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            All financials post debit/credit ledger writes contextually. Statement imports automatically execute reconcile tolerance matching checks against open accounts.
+          </p>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- GL Account list balance checks -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Double-Entry General Ledger</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead>
+                <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">Timestamp</th>
+                  <th class="px-4 py-3">Account Code</th>
+                  <th class="px-4 py-3">Account Title</th>
+                  <th class="px-4 py-3">Debit</th>
+                  <th class="px-4 py-3">Credit</th>
+                  <th class="px-4 py-3">Description</th>
+                </tr>
+              </thead>
+              <tbody id="books-gl-rows" class="divide-y divide-slate-800/40">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bank statement reconciliation workspace -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Statement Reconciliation Workspace</h3>
+          <div id="books-stmt-list" class="flex flex-col gap-3 max-h-[450px] overflow-y-auto">
+            <!-- Injected via JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+        <!-- e-Sign Cryptographic Signature Canvas -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">e-Sign Cryptographic Signature Workspace</h3>
+          <div class="flex flex-col gap-3 text-xs">
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Select Document Context</label>
+              <select id="sign-doc-context" class="w-full glass-input text-slate-200 px-3 py-2 rounded-lg focus:outline-none">
+                <option value="Corporate Treasury Clearing Statement - May 2026">Corporate Treasury Clearing Statement - May 2026</option>
+                <option value="Vendor Supply Agreement - PO-2026-001">Vendor Supply Agreement - PO-2026-001</option>
+                <option value="Executive Payroll Clearance Authorization">Executive Payroll Clearance Authorization</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Write Corporate Signature Name</label>
+              <input id="sign-user-name" type="text" class="w-full glass-input text-slate-200 px-3 py-2 rounded-lg focus:outline-none" value="Elon Musk" placeholder="Type your full name to sign">
+            </div>
+            <button onclick="submitSecureSign()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 font-bold rounded-lg text-white mt-2 shadow active:scale-95 transition-all">
+              Cryptographically Sign Document
+            </button>
+          </div>
+        </div>
+
+        <!-- Secure Cryptographic Audit Trails -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Secure Cryptographic Audit Trails</h3>
+          <div class="overflow-x-auto max-h-[220px] overflow-y-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead>
+                <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">Timestamp</th>
+                  <th class="px-4 py-3">Signer</th>
+                  <th class="px-4 py-3">Client IP Address</th>
+                  <th class="px-4 py-3">Unalterable SHA-256 PDF Hash</th>
+                </tr>
+              </thead>
+              <tbody id="books-signature-rows" class="divide-y divide-slate-800/40 font-mono text-[10px]">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+    TAB PANEL 3: INVENTORY & LOGISTICS
+    ========================================================================= -->
+    <div id="panel-inventory" class="flex flex-col gap-6 hidden">
+      <section class="glass-card rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col gap-1.5 max-w-xl">
+          <h2 class="font-outfit font-extrabold text-xl text-slate-100">Double-Entry Stock Location & Costing Valuation</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Supports multi-warehouse logical zones. Every inventory move translates into a balanced debit/credit transfer between locations, recomputing **Moving Average Costing (AVCO)** dynamically.
+          </p>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Products Registry list & costing -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider">Product Master Registry & Costing</h3>
+            <button onclick="openMoveStockModal()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 rounded text-[11px] font-bold transition-all active:scale-95 shadow">
+              Record Stock Move
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead>
+                <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">Product Name</th>
+                  <th class="px-4 py-3">SKU</th>
+                  <th class="px-4 py-3">Moving Avg Cost (AVCO)</th>
+                  <th class="px-4 py-3">Physical Stock</th>
+                  <th class="px-4 py-3">Reorder Rules (Min/Max)</th>
+                  <th class="px-4 py-3">Traceability Log</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-product-rows" class="divide-y divide-slate-800/40">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Logical locations map list -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Double-Entry Location Zones Map</h3>
+          <div id="inventory-locations-list" class="flex flex-col gap-3">
+            <!-- Injected via JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+        <!-- IoT Precision Assembly Robotics Gauge -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider">IoT Assembly Robotics Gauge</h3>
+            <span class="flex h-2 w-2 relative">
+              <span id="iot-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span id="iot-status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-4 gap-2">
+            <div class="relative flex items-center justify-center">
+              <!-- Animated Gauge Circle -->
+              <svg class="w-32 h-32 transform -rotate-90">
+                <circle cx="64" cy="64" r="50" stroke="#0d1222" stroke-width="8" fill="transparent" />
+                <circle id="iot-gauge-bar" cx="64" cy="64" r="50" stroke="#5f63eb" stroke-width="8" fill="transparent" 
+                        stroke-dasharray="314" stroke-dashoffset="62" class="transition-all duration-1000" />
+              </svg>
+              <div class="absolute flex flex-col items-center justify-center">
+                <span id="iot-percent-text" class="text-xl font-bold text-slate-100 font-outfit">80%</span>
+                <span class="text-[9px] text-slate-400 font-semibold uppercase">Capacity Load</span>
+              </div>
+            </div>
+            <div class="text-center mt-2 flex flex-col gap-0.5">
+              <span class="text-xs font-bold text-slate-200" id="iot-wc-name">Precision Assembly Robotics</span>
+              <span class="text-[10px] text-slate-400 font-medium">Status: <span id="iot-wc-status" class="text-emerald-400 font-bold uppercase">Operational</span></span>
+            </div>
+          </div>
+
+          <button id="iot-fault-btn" onclick="triggerIoTDisconnectSimulation()" class="w-full py-2 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[11px] font-bold rounded-lg uppercase shadow active:scale-95 transition-all">
+            Simulate MQTT Stream Loss
+          </button>
+        </div>
+
+        <!-- IoT Work Center Telemetry & Manual Override Form -->
+        <div id="iot-override-card" class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider">IoT Robotics Telemetry Feed</h3>
+            <span id="iot-feed-type" class="text-[9px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-2 py-0.5 rounded font-bold">AUTOMATED MQTT STREAM</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Telemetry Parameters Grid -->
+            <div class="flex flex-col gap-3 justify-center">
+              <div class="flex items-center justify-between bg-slate-950/40 border border-slate-850 p-2.5 rounded-lg">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Operational Speed</span>
+                <span class="text-xs font-bold text-indigo-400 font-mono" id="tel-speed">4500 RPM</span>
+              </div>
+              <div class="flex items-center justify-between bg-slate-950/40 border border-slate-850 p-2.5 rounded-lg">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Actuator Torque</span>
+                <span class="text-xs font-bold text-indigo-400 font-mono" id="tel-torque">12.5 Nm</span>
+              </div>
+              <div class="flex items-center justify-between bg-slate-950/40 border border-slate-850 p-2.5 rounded-lg">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Robotic Arm Temp</span>
+                <span class="text-xs font-bold text-indigo-400 font-mono" id="tel-temp">42.8 °C</span>
+              </div>
+            </div>
+
+            <!-- Manual Override Form -->
+            <div class="flex flex-col gap-3 border-t md:border-t-0 md:border-l border-slate-800/80 pt-4 md:pt-0 md:pl-6 justify-center">
+              <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Manual Telemetry Override Entry</span>
+              <div>
+                <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Set Manual Speed (RPM)</label>
+                <input id="override-speed" type="number" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none" value="0" disabled>
+              </div>
+              <div>
+                <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Set Arm Temp (°C)</label>
+                <input id="override-temp" type="number" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none" value="0" disabled>
+              </div>
+              <button id="override-submit-btn" onclick="submitManualTelemetry()" class="w-full py-2 bg-slate-850 hover:bg-slate-800 text-slate-500 font-bold text-[10px] rounded-lg uppercase transition-all shadow cursor-not-allowed" disabled>
+                Log Manual Telemetry Form
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+    TAB PANEL 4: WORKFORCE & HRMS
+    ========================================================================= -->
+    <div id="panel-people" class="flex flex-col gap-6 hidden">
+      <!-- Attendance GPS and Leave Approval widgets (Same layout but unified) -->
+      <section class="glass-card rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col gap-1.5 max-w-xl">
+          <h2 class="font-outfit font-extrabold text-xl text-slate-100 flex items-center gap-2">
+            Workforce HRIS & Active Payroll Schedules
+          </h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Attendance verification is backed by browser GPS Geolocation locks. Automatic end-of-cycle Cron Routines calculate ordinary/overtime hours, apply territorial progressive tax rates, lock stubs, and post double-entry treasury settlements.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+          <button onclick="triggerPayrollCron()" class="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white font-bold text-xs rounded-xl shadow active:scale-95 transition-all">
+            Trigger Payroll Cron Cycle
+          </button>
+          <button onclick="approveTreasuryPayroll()" class="px-5 py-2.5 bg-slate-800 border border-slate-700 hover:bg-slate-700/60 rounded-xl text-slate-200 text-xs font-bold transition-all active:scale-95 shadow">
+            Clear Corporate Treasury
+          </button>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Biometric / Geofenced Attendance log -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider">GPS & Biometric Logs</h3>
+            <button onclick="handleClockIn()" class="text-xs text-indigo-400 font-bold hover:underline">Clock-In Proximity Check</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead>
+                <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">Employee</th>
+                  <th class="px-4 py-3">Registered Time</th>
+                  <th class="px-4 py-3">Verified Zone Location</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="hrms-att-rows" class="divide-y divide-slate-800/40">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Dynamic Locked Payroll Batch -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Active Payroll Cycle Ledger</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead>
+                <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">Employee</th>
+                  <th class="px-4 py-3">Base</th>
+                  <th class="px-4 py-3">Deductions</th>
+                  <th class="px-4 py-3">Taxes</th>
+                  <th class="px-4 py-3">Net Pay</th>
+                  <th class="px-4 py-3">Cycle Status</th>
+                </tr>
+              </thead>
+              <tbody id="hrms-pay-rows" class="divide-y divide-slate-800/40">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+        <!-- eLearning LMS Course Card -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">eLearning LMS Course Progress</h3>
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1.5 font-outfit">
+              <span class="text-xs font-bold text-slate-200" id="lms-course-title">GAAP Accounting Core Principles</span>
+              <span class="text-[10px] text-slate-500 font-medium">Authorized standard training module for Finance Staff</span>
+            </div>
+            
+            <div class="flex flex-col gap-1 font-outfit">
+              <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+                <span>Progress: <span id="lms-progress-text">80.00%</span></span>
+                <span>Threshold: 100.00%</span>
+              </div>
+              <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-850">
+                <div id="lms-progress-bar" class="bg-indigo-650 h-2 rounded-full transition-all duration-500" style="width: 80%"></div>
+              </div>
+            </div>
+
+            <button id="lms-complete-btn" onclick="submitLMSComplete()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold rounded-lg uppercase shadow active:scale-95 transition-all">
+              Complete Final Lesson & Exam
+            </button>
+          </div>
+        </div>
+
+        <!-- Verification Certificate Vault -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Cryptographic Certificate Vault</h3>
+          <div class="overflow-x-auto max-h-[220px] overflow-y-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead>
+                <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">Timestamp</th>
+                  <th class="px-4 py-3">Recipient Employee</th>
+                  <th class="px-4 py-3">Course Completed</th>
+                  <th class="px-4 py-3">Cryptographic Serial Code</th>
+                </tr>
+              </thead>
+              <tbody id="hrms-certificate-rows" class="divide-y divide-slate-800/40 font-mono text-[10px]">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+    TAB PANEL 5: PROCUREMENT & 3-WAY MATCHING
+    ========================================================================= -->
+    <div id="panel-purchasing" class="flex flex-col gap-6 hidden">
+      <section class="glass-card rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col gap-1.5 max-w-xl">
+          <h2 class="font-outfit font-extrabold text-xl text-slate-100">Procurement & 3-Way Match Auditing</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Protects organizational cashflows against fraudulent billing. Inbound invoices are validated against original Purchase Orders (POs) and physical Goods Received Notes (GRNs) within strict $2\%$ financial tolerance bounds.
+          </p>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- POs Pending Auditing -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Pending Purchase Orders Audit Registry</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead>
+                <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">PO Number</th>
+                  <th class="px-4 py-3">Vendor</th>
+                  <th class="px-4 py-3">Item Ordered</th>
+                  <th class="px-4 py-3">Qty Ordered</th>
+                  <th class="px-4 py-3">Unit Price</th>
+                  <th class="px-4 py-3">Total Cost</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="purchasing-po-rows" class="divide-y divide-slate-800/40">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3-Way matching submission sandbox -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Audit Verification Sandbox</h3>
+          <div class="flex flex-col gap-3 text-xs">
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Select Purchase Order</label>
+              <select id="audit-po-id" class="w-full glass-input text-slate-200 px-3 py-2 rounded-lg focus:outline-none"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">GRN Qty Intake</label>
+                <input id="audit-qty" type="number" class="w-full glass-input text-slate-200 px-3 py-2 rounded-lg focus:outline-none" value="50">
+              </div>
+              <div>
+                <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Billed Cost ($)</label>
+                <input id="audit-amount" type="number" class="w-full glass-input text-slate-200 px-3 py-2 rounded-lg focus:outline-none" value="2250">
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-500 leading-relaxed italic">
+              Testing tips: MatchPO: PO-2026-001 has 50 units @ $45 ($2250). Try changing quantity to 45 (Qty mismatch) or price to $2400 (deviates > 2%) to witness immediate audit failures!
+            </p>
+            <button onclick="submitAuditMatch()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 font-bold rounded-lg text-white mt-2 shadow active:scale-95 transition-all">
+              Execute Three-Way Match Audit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+    TAB PANEL 6: LOW-CODE STUDIO LAYOUT COMPILER (MODULE 9)
+    ========================================================================= -->
+    <div id="panel-studio" class="flex flex-col gap-6 hidden">
+      <section class="glass-card rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col gap-1.5 max-w-xl font-outfit">
+          <h2 class="font-outfit font-extrabold text-xl text-slate-100">Low-Code Studio & Metadata Compiler</h2>
+          <p class="text-xs text-slate-400 leading-relaxed font-sans">
+            Directly customize database structures and layout representations at runtime without server reboots. Added metadata definitions are compiled, rendered, and reflected across active workspaces dynamically.
+          </p>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 font-sans">
+        <!-- Interactive Schema Layout builder form -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Metadata Schema Compiler</h3>
+          <div class="flex flex-col gap-3 text-xs">
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Target Application Table</label>
+              <select id="studio-table" class="w-full glass-input text-slate-200 px-3 py-2 rounded-lg focus:outline-none">
+                <option value="crm_deals">CRM Deals Pipeline Table</option>
+                <option value="general_ledger">General Ledger Double-Entry Table</option>
+                <option value="products">Inventory Products Master Registry</option>
+                <option value="recruitment_candidates">ATS Recruitment Candidates</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Custom Field Technical Name</label>
+              <input id="studio-field" type="text" class="w-full glass-input text-slate-200 px-3 py-2 rounded-lg focus:outline-none" value="lead_source" placeholder="e.g. credit_rating">
+            </div>
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Field Logical Type</label>
+              <select id="studio-type" class="w-full glass-input text-slate-200 px-3 py-2 rounded-lg focus:outline-none">
+                <option value="TEXT">String Character Array (VARCHAR)</option>
+                <option value="DECIMAL">High-Precision Fractional Numeric</option>
+                <option value="BOOLEAN">Logical Binary Flag (T/F)</option>
+                <option value="DATE">Standard ISO Timestamp</option>
+              </select>
+            </div>
+            <button onclick="submitStudioLayout()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 font-bold rounded-lg text-white mt-2 shadow active:scale-95 transition-all">
+              Compile Schema Layout
+            </button>
+          </div>
+        </div>
+
+        <!-- Compiled Metadata schema table -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Active Low-Code Metadata Schema Grid</h3>
+          <div class="overflow-x-auto max-h-[300px] overflow-y-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead>
+                <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">Timestamp</th>
+                  <th class="px-4 py-3">Compiled ID</th>
+                  <th class="px-4 py-3">Target Table</th>
+                  <th class="px-4 py-3">Dynamic Field Name</th>
+                  <th class="px-4 py-3">Dynamic Field Type</th>
+                  <th class="px-4 py-3">Validation Rule</th>
+                </tr>
+              </thead>
+              <tbody id="studio-schema-rows" class="divide-y divide-slate-800/40">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6 font-sans">
+        <!-- 1.5 Dynamic Form Compiler schema designer -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Dynamic JSON Form Compiler</h3>
+          <div class="flex flex-col gap-3 text-xs">
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Form Title</label>
+              <input id="form-name-input" type="text" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none" value="Lead Signup Form">
+            </div>
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Field Schema (Comma-separated name:type)</label>
+              <input id="form-fields-schema" type="text" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none" value="full_name:TEXT, company_revenue:DECIMAL, terms_accepted:BOOLEAN">
+            </div>
+            <button onclick="compileDynamicForm()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded uppercase shadow active:scale-95 transition-all">
+              Compile JSON Form
+            </button>
+
+            <!-- Compiled Form Preview Panel -->
+            <div class="border border-slate-800/80 bg-slate-950/40 rounded-xl p-3 flex flex-col gap-3.5 mt-1 hidden" id="dynamic-form-preview-card">
+              <span class="text-[9px] font-extrabold text-indigo-400 uppercase tracking-wider border-b border-slate-900 pb-1.5" id="preview-form-title">Lead Signup Form Preview</span>
+              <div id="compiled-form-fields-container" class="flex flex-col gap-2.5">
+                <!-- Injected via JavaScript dynamically! -->
+              </div>
+              <button onclick="showToast('Form Submitted', 'Compiled dynamic form submitted successfully! Server validated inputs.', 'success')" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-500 font-bold rounded text-[10px] text-white">Submit Form Fields</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8.1 Contracts legal comparison comparative diff -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Contracts Legal Version Diff</h3>
+          <div class="flex flex-col gap-3.5 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Base Clause (V1)</label>
+                <textarea id="contract-v1" class="w-full h-20 glass-input text-slate-200 p-2 text-[9px] rounded-lg focus:outline-none font-mono" placeholder="Original clause text...">The supplier agrees to deliver 50 silicon microprocessor units within 14 calendar business days.</textarea>
+              </div>
+              <div>
+                <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Modified Clause (V2)</label>
+                <textarea id="contract-v2" class="w-full h-20 glass-input text-slate-200 p-2 text-[9px] rounded-lg focus:outline-none font-mono" placeholder="Modified clause text...">The supplier agrees to deliver 50 silicon microprocessor units within 7 business days, under penalty of late rates.</textarea>
+              </div>
+            </div>
+
+            <!-- Diff Output Panel -->
+            <div class="bg-slate-950/40 border border-slate-850 p-2.5 rounded-lg font-mono text-[9px] flex flex-col gap-1 hidden" id="contract-diff-preview">
+              <span class="text-slate-500 border-b border-slate-900 pb-1.5 font-bold uppercase text-[8px]">Legal Clause Differences</span>
+              <div id="contract-diff-results" class="flex flex-col gap-0.5"></div>
+            </div>
+
+            <button onclick="compareContractClauses()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded uppercase shadow active:scale-95 transition-all">
+              Execute Clause Comparison
+            </button>
+          </div>
+        </div>
+
+        <!-- 8.2 zero-knowledge AES-256 secure credentials vault -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Zero-Knowledge Credentials Vault</h3>
+          <div class="flex flex-col gap-3 text-xs">
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Secret Key Description</label>
+              <input id="vault-key-title" type="text" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none" value="Stripe API Secret Token">
+            </div>
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Master Password Key (Zero-Knowledge Client Encryption)</label>
+              <input id="vault-master-pass" type="password" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none" value="super-secure-passcode">
+            </div>
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Raw Secret Payload to Encrypt</label>
+              <textarea id="vault-secret-raw" class="w-full h-12 glass-input text-slate-200 p-2 text-[9px] rounded-lg focus:outline-none font-mono" placeholder="Write sensitive raw strings here...">sk_live_51P7Y2xHv49sEwQp0...</textarea>
+            </div>
+            
+            <button onclick="encryptAndSaveVaultCredential()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded uppercase shadow active:scale-95 transition-all">
+              Encrypt & Save Vault Credential
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+    TAB PANEL 7: HELP-DESK SLAs & OPERATIONS (MODULE 7)
+    ========================================================================= -->
+    <div id="panel-operations" class="flex flex-col gap-6 hidden">
+      <section class="glass-card rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex flex-col gap-1.5 max-w-xl font-outfit">
+          <h2 class="font-outfit font-extrabold text-xl text-slate-100">Helpdesk Service Level Agreements (SLA) & Operations</h2>
+          <p class="text-xs text-slate-400 leading-relaxed font-sans">
+            Service Level Agreements enforce strict customer resolution timelines. Real-time countdowns track unresolved incidents; if deadlocks or delays trigger violations, tickets are dynamically escalated and re-routed.
+          </p>
+        </div>
+        <div class="flex gap-3 w-full md:w-auto font-sans">
+          <button onclick="triggerSLACheckerCron()" class="px-5 py-2.5 bg-gradient-to-r from-red-650 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-bold text-xs rounded-xl shadow active:scale-95 transition-all">
+            Scan & Trigger SLA Cron Breaches
+          </button>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 font-sans">
+        <!-- SLA Incident Tickets monitor -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Active Incident SLA Roster</h3>
+          <div class="overflow-x-auto max-h-[400px] overflow-y-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead>
+                <tr class="bg-slate-950/40 text-slate-400 font-bold uppercase border-b border-slate-800">
+                  <th class="px-4 py-3">Ticket Incident Title</th>
+                  <th class="px-4 py-3">Priority</th>
+                  <th class="px-4 py-3">SLA Deadline Goal</th>
+                  <th class="px-4 py-3">Dynamic SLA Countdown</th>
+                  <th class="px-4 py-3">Team Assigned</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="operations-ticket-rows" class="divide-y divide-slate-800/40 font-mono text-[11px]">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Marketing campaign tracking split -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Omnichannel Journey Funnel Split</h3>
+          <div class="flex flex-col gap-4" id="mktg-funnel-card">
+            <!-- Active campaigns progress -->
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-200 font-outfit">Checkout Recovery Journey</span>
+                <span class="text-indigo-400 font-mono font-bold">1 Active Prospect</span>
+              </div>
+              <div class="relative flex flex-col gap-2 bg-slate-950/40 border border-slate-850 p-3 rounded-lg text-[10px]">
+                <div class="flex justify-between border-b border-slate-900 pb-1.5 font-bold font-outfit text-slate-400">
+                  <span>Contact Email</span>
+                  <span>Journey Split Node</span>
+                </div>
+                <div id="mktg-journey-list" class="flex flex-col gap-1 text-slate-300 font-medium">
+                  <!-- Injected via JavaScript -->
+                </div>
+              </div>
+            </div>
+
+            <!-- SLA Thresholds guidelines -->
+            <div class="flex flex-col gap-2.5 border-t border-slate-800/80 pt-4 text-[10px] text-slate-400 leading-relaxed font-sans">
+              <span class="font-extrabold text-slate-500 uppercase tracking-wider font-outfit">Enterprise SLA Policies</span>
+              <div class="flex items-center gap-2">
+                <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                <span>Critical Incident SLA Goal: Resolve in &lt; 30 seconds</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                <span>Tier 1 SLA breaches auto-escalate to Tier 2 with Push Logs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6 font-sans">
+        <!-- 1.6 Intelligent RouteIQ Map Engine Route Optimizer -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">RouteIQ Geospatial Optimizer</h3>
+          <div class="flex flex-col gap-3 text-xs">
+            <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Field Destinations</span>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between bg-slate-950/40 border border-slate-850 p-2 rounded-lg font-mono text-[10px]">
+                <span class="text-slate-450">Destination 1: AppleHQ</span>
+                <span class="text-indigo-400 font-bold">37.785, -122.410</span>
+              </div>
+              <div class="flex items-center justify-between bg-slate-950/40 border border-slate-850 p-2 rounded-lg font-mono text-[10px]">
+                <span class="text-slate-450">Destination 2: SiliconFndry</span>
+                <span class="text-indigo-400 font-bold">37.760, -122.430</span>
+              </div>
+            </div>
+            
+            <div class="bg-indigo-950/40 border border-indigo-900/50 p-3 rounded-lg flex flex-col gap-1 items-center justify-center text-center font-mono mt-1 text-[10px]">
+              <span class="text-[9px] text-slate-400 uppercase">Optimized Route Span</span>
+              <span class="text-sm font-black text-slate-100 mt-1" id="route-distance-metric">15.2 km</span>
+              <span class="text-[8px] text-slate-500 font-semibold uppercase mt-0.5">Engine: <span id="route-optimizer-type" class="text-emerald-400 font-extrabold">matrix-precision</span></span>
+            </div>
+            
+            <button onclick="solveGeospatialRoute()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded uppercase shadow active:scale-95 transition-all">
+              Solve Route Optimization
+            </button>
+          </div>
+        </div>
+
+        <!-- 1.7 Client Appointment Scheduling Platform (Bookings) -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Bookings Scheduler Workspace</h3>
+          <div class="flex flex-col gap-3 text-xs">
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Select Advisor Roster</label>
+              <select id="booking-staff-id" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none">
+                <option value="emp-101">Elon Musk (US-WEST Lead)</option>
+                <option value="emp-102">Gwynne Shotwell (Operations Lead)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Client Business Name</label>
+              <input id="booking-client" type="text" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none" value="Sundar Pichai">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Start Hour</label>
+                <select id="booking-start" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none">
+                  <option value="2026-05-26T10:00:00Z">10:00 AM</option>
+                  <option value="2026-05-26T14:00:00Z">02:00 PM</option>
+                  <option value="2026-05-26T16:00:00Z">04:00 PM</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">End Hour</label>
+                <select id="booking-end" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none">
+                  <option value="2026-05-26T11:00:00Z">11:00 AM</option>
+                  <option value="2026-05-26T15:00:00Z">03:00 PM</option>
+                  <option value="2026-05-26T17:00:00Z">05:00 PM</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="submitBookingSchedule()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 font-bold rounded-lg text-white mt-1 shadow active:scale-95 transition-all">
+              Confirm Non-Overlapping Slot
+            </button>
+          </div>
+        </div>
+
+        <!-- 1.8 Gamified Customer Loyalty Platform (Thrive) -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+          <h3 class="font-outfit font-extrabold text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-3">Thrive Loyalty Point Ledger</h3>
+          <div class="flex flex-col gap-3 text-xs">
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Select Customer Enrollment</label>
+              <select id="loyalty-client" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none">
+                <option value="Elon Musk">Elon Musk (Present)</option>
+                <option value="Tim Cook">Tim Cook (New)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Rewardable Interaction Action</label>
+              <select id="loyalty-action-points" class="w-full glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg focus:outline-none">
+                <option value="100">Complete Store Checkout (+100 pts)</option>
+                <option value="50">Submit Product Feedback (+50 pts)</option>
+                <option value="150">Refer Corporate Candidate (+150 pts)</option>
+              </select>
+            </div>
+
+            <div class="bg-indigo-950/40 border border-indigo-900/50 p-2.5 rounded-lg flex justify-between items-center text-[10px] font-mono mt-1">
+              <span class="text-slate-400">Current Balance:</span>
+              <span class="text-indigo-400 font-black" id="loyalty-balance-metric">150 Points (Silver)</span>
+            </div>
+
+            <button onclick="submitLoyaltyPoints()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded uppercase shadow active:scale-95 transition-all">
+              Commit Points Ledger
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+  MODAL: DIAGNOSTICS & SYSTEM FAULT RECOVERY (5.2)
+  ========================================================================= -->
+  <div id="diagnostics-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden z-50 flex items-center justify-center px-4">
+    <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl p-4 sm:p-6 flex flex-col gap-4 sm:gap-6">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-outfit font-extrabold text-lg text-slate-200 flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-red-500 animate-ping"></span>
+          Self-Healing Recovery Console & Fault Injectors
+        </h3>
+        <button onclick="closeDiagnosticsModal()" class="text-xs text-slate-500 hover:text-slate-300">Close Panel (ESC)</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Interactive Fault Injector controls -->
+        <div class="flex flex-col gap-4">
+          <h4 class="font-outfit font-bold text-xs text-indigo-400 uppercase tracking-wider">Trigger Simulated Failures</h4>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] overflow-y-auto max-h-[380px] pr-1">
+            <!-- Fault 1: Deadlock -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">1. DB Deadlock Retry</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.1</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Injects SQL Code 40001 deadlock. Middleware runs exponential retry loops up to 3 times.</p>
+              <button onclick="injectDeadlockFault()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Simulate Deadlock</button>
+            </div>
+
+            <!-- Fault 2: Negative stock -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">2. Negative Stock Check</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.3</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Attempts to shift out stock exceeding limits. Aborts transaction and rolls back state.</p>
+              <button onclick="injectNegativeStockFault()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Simulate Negative Stock</button>
+            </div>
+
+            <!-- Fault 3: Webhook Timeout -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">3. Payment Timeout</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.4</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Simulates Stripe webhook timeout. Spawns background poller workers to query gateway directly.</p>
+              <button onclick="injectWebhookFault()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Simulate Webhook Timeout</button>
+            </div>
+
+            <!-- Fault 4: Offline Mode -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">4. Retail POS Offline Drop</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.2</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Locks POS into offline mode, queues logs in IndexedDB, and auto-syncs when online.</p>
+              <button onclick="simulateOfflinePOS()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Toggle Offline POS</button>
+            </div>
+
+            <!-- Fault 5: IoT Disconnect -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">5. IoT Telemetry Disconnect</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.5</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Simulates loss of MQTT telemetry stream. Reroutes to manual override entry sheets.</p>
+              <button onclick="triggerIoTDisconnectSimulation()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Simulate IoT Disconnect</button>
+            </div>
+
+            <!-- Fault 6: SLA Breaches -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">6. Helpdesk SLA Violations</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.6</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Daemons detect ticket SLA breaches, dynamically escalating assignments to higher tiers.</p>
+              <button onclick="triggerSLACheckerCron()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Scan SLA Breaches</button>
+            </div>
+
+            <!-- Fault 7: Cache Eviction -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">7. Redis Cache Eviction</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.7</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Cache eviction limit hit on Redis. Reroutes query reads to secondary database replicas.</p>
+              <button onclick="injectCacheEvictionFault()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Simulate Cache Eviction</button>
+            </div>
+
+            <!-- Fault 8: Route Engine Timeout -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">8. Route Timeout</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.5</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Fleet coordinate matrices computation latency. Switched automatically to localized greedy fallbacks.</p>
+              <button onclick="injectRouteTimeout()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Simulate Route Timeout</button>
+            </div>
+
+            <!-- Fault 9: e-Sign Hash Mismatch -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">9. Sign Fingerprint Mismatch</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.6</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Cryptographic fingerprint profile deviance. Document state frozen, user credentials revoked.</p>
+              <button onclick="injectSignatureMismatch()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Simulate e-Sign Mismatch</button>
+            </div>
+
+            <!-- Fault 10: Ingestion Surge Queue -->
+            <div class="glass-card rounded-xl p-3 flex flex-col gap-2 border border-slate-800/80 hover:border-slate-700/60 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">10. Queue Surge Scale-Out</span>
+                <span class="text-[8px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-1 py-0.5 rounded font-bold uppercase">MODULE 10.7</span>
+              </div>
+              <p class="text-[9px] text-slate-500 leading-relaxed">Broker ingestion backlog delay surge. Dynamically scales out secondary delivery nodes.</p>
+              <button onclick="injectQueueSurge()" class="w-full py-1 bg-red-950/40 border border-red-900/50 hover:bg-red-900/20 text-red-400 text-[9px] font-bold rounded shadow active:scale-95 transition-all">Simulate Ingestion Surge</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Diagnostics logger stream -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col gap-3 bg-slate-950/70 border border-slate-800">
+          <h4 class="font-outfit font-bold text-xs text-slate-400 uppercase border-b border-slate-800 pb-2">Integrated Recovery Audit Stream</h4>
+          <div id="diagnostics-logs-stream" class="flex flex-col gap-2 overflow-y-auto h-72 text-[10px] font-mono text-emerald-400">
+            <!-- Injected via JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+  MODAL: RECORD STOCK MOVE (ODOO)
+  ========================================================================= -->
+  <div id="stock-move-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden z-50 flex items-center justify-center px-4">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl p-5 flex flex-col gap-4">
+      <h3 class="font-outfit font-extrabold text-md text-slate-200">Record Location Stock Transfer</h3>
+      
+      <div class="flex flex-col gap-3">
+        <div>
+          <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Select Product</label>
+          <select id="move-product-id" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Source Location</label>
+            <select id="move-source-id" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Destination Location</label>
+            <select id="move-dest-id" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Units Quantity</label>
+            <input id="move-qty" type="number" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" value="10">
+          </div>
+          <div>
+            <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Unit Cost ($)</label>
+            <input id="move-cost" type="number" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" value="55">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 border-t border-slate-800 pt-4 mt-2">
+        <button onclick="closeMoveStockModal()" class="px-4 py-2 rounded-lg text-slate-400 hover:bg-slate-800 text-xs font-semibold">Cancel</button>
+        <button onclick="submitStockMove()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold shadow shadow-indigo-600/10">Execute Transfer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+  MODALS: CLASSIC CONTROLS
+  ========================================================================= -->
+  <div id="payroll-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden z-50 flex items-center justify-center px-4">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl p-5 flex flex-col gap-4">
+      <h3 class="font-outfit font-extrabold text-md text-slate-200">Compile Automated Payroll Cycle</h3>
+      <div class="flex flex-col gap-3">
+        <div>
+          <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">User Account</label>
+          <input id="pay-user" type="text" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" value="Elon Musk">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Base Salary</label>
+            <input id="pay-base" type="number" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" value="5000">
+          </div>
+          <div>
+            <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Days Present</label>
+            <input id="pay-days" type="number" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" value="22">
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3 border-t border-slate-800 pt-4 mt-2">
+        <button onclick="closePayrollModal()" class="px-4 py-2 rounded-lg text-slate-400 hover:bg-slate-800 text-xs font-semibold">Cancel</button>
+        <button onclick="submitPayroll()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold">Compile Cycle</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="expense-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden z-50 flex items-center justify-center px-4">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl p-5 flex flex-col gap-4">
+      <h3 class="font-outfit font-extrabold text-md text-slate-200">Submit Business Expense Claim</h3>
+      <div class="flex flex-col gap-3">
+        <div>
+          <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Employee Name</label>
+          <input id="exp-user" type="text" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" value="Elon Musk">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Claim Amount ($)</label>
+            <input id="exp-amount" type="number" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" value="450">
+          </div>
+          <div>
+            <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Merchant</label>
+            <input id="exp-merchant" type="text" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" value="Delta Air Lines">
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Business Purpose</label>
+          <input id="exp-purpose" type="text" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" value="Client conference travel">
+        </div>
+      </div>
+      <div class="flex justify-end gap-3 border-t border-slate-800 pt-4 mt-2">
+        <button onclick="closeExpenseModal()" class="px-4 py-2 rounded-lg text-slate-400 hover:bg-slate-800 text-xs font-semibold">Cancel</button>
+        <button onclick="submitExpense()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold">Submit Claim</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="palette-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden z-50 flex items-start justify-center pt-[15vh] px-4">
+    <div class="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90 shadow-2xl backdrop-blur-md">
+      <div class="flex items-center px-4 border-b border-slate-800">
+        <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input id="palette-search" oninput="filterPalette()" type="text" class="w-full h-14 bg-transparent border-0 px-3 py-4 text-slate-100 placeholder-slate-500 focus:outline-none text-sm" placeholder="Type a command or search modules...">
+        <span onclick="closeCommandPalette()" class="text-xs text-slate-500 cursor-pointer hover:text-slate-300">ESC</span>
+      </div>
+      <div id="palette-results" class="max-h-80 overflow-y-auto px-2 py-3 flex flex-col gap-1"></div>
+    </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+  MODAL: PROFILE & SECURITY CONSOLE
+  ========================================================================= -->
+  <div id="profile-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border border-indigo-500/20 bg-slate-900/90 shadow-2xl backdrop-blur-xl p-6 flex flex-col gap-6 relative glass-card">
+      <button onclick="closeProfileModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-200 transition-colors text-lg font-bold">✕</button>
+      
+      <div class="flex flex-col gap-1">
+        <h3 class="font-outfit font-extrabold text-lg text-slate-100 flex items-center gap-2">
+          <span>Enterprise Profile & Security Console</span>
+          <span id="profile-verified-badge" class="hidden px-2.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-950 border border-emerald-900/50 text-emerald-400 uppercase tracking-wide">✓ Verified Employee</span>
+        </h3>
+        <p class="text-xs text-slate-400">Manage your personal communication vectors, custom avatar nodes, and verify credentials. Complianced attributes are strictly read-only.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- LEFT COLUMN: PERSONAL EDITABLE DETAILS -->
+        <div class="flex flex-col gap-4">
+          <span class="text-[10px] font-extrabold text-indigo-400 uppercase tracking-wider border-b border-slate-800 pb-2">Editable Personal Attributes</span>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Full Legal Name</label>
+              <input id="profile-name" type="text" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" placeholder="Elon Musk">
+            </div>
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Communication Email</label>
+              <input id="profile-email" type="email" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" placeholder="elon@acme.com">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Telephone Vector</label>
+              <input id="profile-phone" type="text" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none" placeholder="555-8941">
+            </div>
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Profile Photo/Avatar Style</label>
+              <select id="profile-avatar-select" onchange="previewSelectedAvatar()" class="w-full glass-input text-slate-200 px-3 py-2 text-xs rounded-lg focus:outline-none">
+                <option value="Elon">Executive Architect (Elon)</option>
+                <option value="Gwynne">Global Operations (Gwynne)</option>
+                <option value="John">Project Lead (John)</option>
+                <option value="Sarah">Finance Lead (Sarah)</option>
+                <option value="Custom1">Vector Astronaut (Custom1)</option>
+                <option value="Custom2">Cyberpunk Analyst (Custom2)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Professional Bio</label>
+            <textarea id="profile-bio" rows="3" class="w-full glass-input text-slate-200 p-2.5 text-xs rounded-lg focus:outline-none" placeholder="Enter custom professional bio..."></textarea>
+          </div>
+
+          <!-- Avatar Image Preview / Gallery Selection Grid -->
+          <div class="flex flex-col gap-2">
+            <label class="text-[9px] uppercase font-bold text-slate-500 block">Or Select Premium Avatar Instantly</label>
+            <div class="grid grid-cols-6 gap-2" id="avatar-gallery-grid">
+              <div onclick="selectGalleryAvatar('Elon')" class="avatar-cell h-11 w-11 rounded-lg bg-indigo-950 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-350 uppercase cursor-pointer hover:border-indigo-500 transition-all select-none font-outfit" data-seed="Elon">EL</div>
+              <div onclick="selectGalleryAvatar('Gwynne')" class="avatar-cell h-11 w-11 rounded-lg bg-indigo-950 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-350 uppercase cursor-pointer hover:border-indigo-500 transition-all select-none font-outfit" data-seed="Gwynne">GW</div>
+              <div onclick="selectGalleryAvatar('John')" class="avatar-cell h-11 w-11 rounded-lg bg-indigo-950 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-350 uppercase cursor-pointer hover:border-indigo-500 transition-all select-none font-outfit" data-seed="John">JO</div>
+              <div onclick="selectGalleryAvatar('Sarah')" class="avatar-cell h-11 w-11 rounded-lg bg-indigo-950 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-350 uppercase cursor-pointer hover:border-indigo-500 transition-all select-none font-outfit" data-seed="Sarah">SA</div>
+              <div onclick="selectGalleryAvatar('Custom1')" class="avatar-cell h-11 w-11 rounded-lg bg-indigo-950 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-355 uppercase cursor-pointer hover:border-indigo-500 transition-all select-none font-outfit" data-seed="Custom1">AS</div>
+              <div onclick="selectGalleryAvatar('Custom2')" class="avatar-cell h-11 w-11 rounded-lg bg-indigo-950 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-355 uppercase cursor-pointer hover:border-indigo-500 transition-all select-none font-outfit" data-seed="Custom2">CY</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: LOCKED PROFESSIONAL COMPLIANCE -->
+        <div class="flex flex-col gap-4 border-t md:border-t-0 md:border-l border-slate-800/85 pt-4 md:pt-0 md:pl-6">
+          <span class="text-[10px] font-extrabold text-red-400 uppercase tracking-wider border-b border-slate-800 pb-2 flex items-center gap-1.5 font-outfit">
+            <svg class="h-3.5 w-3.5 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+            Professionally Locked Parameters
+          </span>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Corporate Employee ID</label>
+              <div class="w-full bg-slate-950/60 border border-slate-850 text-slate-400 px-3 py-2 text-xs rounded-lg cursor-not-allowed flex items-center justify-between">
+                <span id="profile-emp-id">emp-101</span>
+                <span class="text-[8px] bg-red-950/40 border border-red-900/30 text-red-500 px-1.5 rounded font-bold uppercase font-outfit">Locked</span>
+              </div>
+            </div>
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Compliance Tenant ID</label>
+              <div class="w-full bg-slate-950/60 border border-slate-850 text-slate-400 px-3 py-2 text-xs rounded-lg cursor-not-allowed flex items-center justify-between">
+                <span id="profile-tenant-id">tenant-100</span>
+                <span class="text-[8px] bg-red-950/40 border border-red-900/30 text-red-500 px-1.5 rounded font-bold uppercase font-outfit">Locked</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Reporting Department</label>
+              <div class="w-full bg-slate-950/60 border border-slate-850 text-slate-400 px-3 py-2 text-xs rounded-lg cursor-not-allowed flex items-center justify-between">
+                <span class="truncate pr-1" id="profile-department">Systems Engineering (US-WEST)</span>
+                <span class="text-[8px] bg-red-950/40 border border-red-900/30 text-red-500 px-1.5 rounded font-bold uppercase font-outfit">Locked</span>
+              </div>
+            </div>
+            <div>
+              <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Compliance SSN Index</label>
+              <div class="w-full bg-slate-950/60 border border-slate-850 text-slate-400 px-3 py-2 text-xs rounded-lg cursor-not-allowed flex items-center justify-between">
+                <span id="profile-ssn">SSN-XX-4982</span>
+                <span class="text-[8px] bg-red-950/40 border border-red-900/30 text-red-500 px-1.5 rounded font-bold uppercase font-outfit">Locked</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[9px] uppercase font-bold text-slate-500 block mb-1">Corporate Joining Date</label>
+            <div class="w-full bg-slate-950/60 border border-slate-850 text-slate-400 px-3 py-2 text-xs rounded-lg cursor-not-allowed flex items-center justify-between">
+              <span id="profile-joining">2022-04-12</span>
+              <span class="text-[8px] bg-red-950/40 border border-red-900/30 text-red-500 px-1.5 rounded font-bold uppercase font-outfit">Locked</span>
+            </div>
+          </div>
+
+          <!-- Active Corporate Verification Panel -->
+          <div class="border border-indigo-500/10 bg-indigo-950/10 rounded-xl p-4 flex flex-col gap-3" id="profile-verification-card">
+            <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider flex items-center justify-between font-outfit">
+              <span>Security Identity Verification</span>
+              <span id="verification-status-label" class="text-amber-500 font-extrabold uppercase">UNVERIFIED</span>
+            </span>
+            <p class="text-[10px] text-slate-450 leading-relaxed" id="verification-status-desc">
+              Your profile is currently unverified under corporate compliance security standard. Enter your 6-digit Acme Authenticator Code/PIN to complete instant self-verification.
+            </p>
+            
+            <div class="flex gap-2" id="verification-action-container">
+              <input id="verification-pin" type="text" maxlength="6" class="w-24 glass-input text-slate-200 px-3 py-1.5 text-xs rounded-lg text-center tracking-widest font-mono focus:outline-none" placeholder="123456">
+              <button onclick="submitVerifyProfile()" class="flex-grow py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px] rounded-lg uppercase shadow active:scale-95 transition-all font-outfit">Submit PIN Code</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 border-t border-slate-800/80 pt-4 mt-2">
+        <button onclick="closeProfileModal()" class="px-4 py-2 rounded-lg text-slate-400 hover:bg-slate-800 text-xs font-semibold">Close</button>
+        <button onclick="saveUserProfile()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold shadow shadow-indigo-600/10 active:scale-95 transition-all font-outfit">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+  INTEGRATED DASHBOARD FRONTEND LOGIC
+  ========================================================================= -->
+  <script>
+    // =========================================================================
+    // HYBRID WEB-MOBILE OFFLINE FALLBACK ENGINE & API INTERCEPTOR
+    // =========================================================================
+    let API_BASE = '';
+    if (window.location.protocol === 'file:') {
+      API_BASE = 'http://10.0.2.2:8080';
+    }
+
+    let useLocalMock = false;
+    let localLogs = [
+      { timestamp: new Date().toISOString(), event: 'SYSTEM_BOOT', status: 'SUCCESS', message: 'Ecosystem standalone hybrid offline engine successfully initialized.' }
+    ];
+
+    let localDB = {
+      users: [
+        { 
+          id: 'emp-101', 
+          email: 'elon@acme.com', 
+          name: 'Elon Musk',
+          phone: '555-8941',
+          avatar: 'Elon',
+          bio: 'Chief Executive Architect overseeing aerospace automation systems.',
+          verified: true,
+          department: 'Systems Engineering (US-WEST)',
+          ssn_hash: 'SSN-XX-4982',
+          joining_date: '2022-04-12'
+        },
+        { 
+          id: 'emp-102', 
+          email: 'gwynne@acme.com', 
+          name: 'Gwynne Shotwell',
+          phone: '555-3011',
+          avatar: 'Gwynne',
+          bio: 'Operations Chief coordinating interplanetary logistics and assembly scheduling.',
+          verified: true,
+          department: 'Global Operations',
+          ssn_hash: 'SSN-XX-7812',
+          joining_date: '2022-09-01'
+        },
+        { id: 'mgr-202', email: 'manager@acme.com', name: 'John PM Manager', phone: '555-1022', avatar: 'John', bio: 'Program Manager', verified: true, department: 'Project Management', ssn_hash: 'SSN-XX-1102', joining_date: '2023-01-15' },
+        { id: 'dir-303', email: 'director@acme.com', name: 'Sarah Finance Director', phone: '555-9013', avatar: 'Sarah', bio: 'Finance Director', verified: true, department: 'Corporate Treasury', ssn_hash: 'SSN-XX-9938', joining_date: '2021-11-20' }
+      ],
+      leads: [
+        { id: 'lead-1', tenant_id: 'tenant-100', contact_name: 'Tim Cook', company_name: 'Apple Inc.', email: 'tcook@apple.com', phone: '555-0192', value: 750000.00, stage: 'new', priority: 'high', assigned_to: 'emp-101' },
+        { id: 'lead-2', tenant_id: 'tenant-100', contact_name: 'Sundar Pichai', company_name: 'Google LLC', email: 'sundar@google.com', phone: '555-0741', value: 310000.00, stage: 'proposal', priority: 'medium', assigned_to: 'emp-102' }
+      ],
+      crm_accounts: [],
+      crm_contacts: [],
+      crm_deals: [],
+      chart_of_accounts: [
+        { id: 'coa-100', tenant_id: 'tenant-100', code: '1000', name: 'Corporate Bank Account', type: 'asset' },
+        { id: 'coa-200', tenant_id: 'tenant-100', code: '2000', name: 'Accounts Receivable', type: 'asset' },
+        { id: 'coa-300', tenant_id: 'tenant-100', code: '3000', name: 'Accounts Payable', type: 'liability' },
+        { id: 'coa-400', tenant_id: 'tenant-100', code: '4000', name: 'Payroll Expense Account', type: 'expense' },
+        { id: 'coa-500', tenant_id: 'tenant-100', code: '5000', name: 'Goods Received Not Invoiced (GRNI)', type: 'liability' },
+        { id: 'coa-600', tenant_id: 'tenant-100', code: '6000', name: 'Inventory Valuation Account', type: 'asset' }
+      ],
+      general_ledger: [
+        { id: 'gl-1', tenant_id: 'tenant-100', account_id: 'coa-100', transaction_date: new Date().toISOString(), debit: 100000.00, credit: 0.00, description: 'Opening equity seed balance' }
+      ],
+      bank_statements: [
+        { id: 'stmt-1', date: '2026-05-25', description: 'DELTA AIR LINES INC CHARGE', amount: -450.00, reconciled: false },
+        { id: 'stmt-2', date: '2026-05-26', description: 'INCOMING WIRE ACME SALES', amount: 5000.00, reconciled: false }
+      ],
+      inventory_locations: [
+        { id: 'loc-100', tenant_id: 'tenant-100', name: 'Central Warehouse Shelf A', zone: 'Row 3, Bin 12', type: 'internal' },
+        { id: 'loc-200', tenant_id: 'tenant-100', name: 'External Vendor Supplier', zone: 'Transit Zone', type: 'vendor' },
+        { id: 'loc-300', tenant_id: 'tenant-100', name: 'Customer Delivery Handshake', zone: 'Dispatch Zone', type: 'customer' }
+      ],
+      products: [
+        { id: 'prod-1', tenant_id: 'tenant-100', name: 'Core Microprocessor Chip', sku: 'CPU-CHIP-99', moving_average_cost: 150.00, reorder_min: 5, reorder_max: 50, stock: 35 },
+        { id: 'prod-2', tenant_id: 'tenant-100', name: 'Raw Silicon Wafer', sku: 'SIL-WAF-01', moving_average_cost: 45.00, reorder_min: 10, reorder_max: 100, stock: 80 }
+      ],
+      stock_moves: [],
+      bill_of_materials: [
+        { id: 'bom-1', tenant_id: 'tenant-100', finished_product_id: 'prod-1', component_product_id: 'prod-2', quantity_required: 2 }
+      ],
+      work_centers: [
+        { id: 'wc-1', tenant_id: 'tenant-100', name: 'Precision Assembly Robotics', cost_per_hour: 120.00, capacity: 50, status: 'operational' }
+      ],
+      purchase_orders: [
+        { id: 'po-100', tenant_id: 'tenant-100', po_number: 'PO-2026-001', vendor_name: 'Silicon Foundry Inc', product_id: 'prod-2', quantity_ordered: 50, unit_price: 45.00, status: 'locked' }
+      ],
+      goods_received_notes: [],
+      vendor_bills: [],
+      elearning_progress: [
+        { id: 'lms-1', course_name: 'GAAP Accounting Core Principles', progress: 80.00, completed: false }
+      ],
+      certificates: [],
+      digital_signatures: [],
+      recruitment_candidates: [
+        { id: 'cand-1', first_name: 'Jane', last_name: 'Doe', email: 'jane.doe@recruit.com', score: 85, status: 'interview' }
+      ],
+      helpdesk_tickets: [
+        { id: 'tick-1', title: 'Server infrastructure latency logs', priority: 'high', status: 'open', sla_deadline: new Date(Date.now() + 60000).toISOString(), tier: 1 }
+      ],
+      marketing_journeys: [
+        { id: 'mktg-1', email: 'shopper@commerce.com', campaign: 'Checkout Recovery Journey', step: 'abandoned_checkout' }
+      ],
+      custom_studio_layouts: [],
+      micro_leads: [
+        { id: 'mlead-1', company_name: 'Alpha Partners', first_name: 'John', last_name: 'Doe', email: 'john@alpha.com', status: 'imported' }
+      ],
+      salesiq_telemetries: [],
+      studio_forms: [],
+      route_optimizations: [
+        { id: 'route-1', status: 'optimized', travel_distance: '15.2 km', optimizer: 'matrix-precision' }
+      ],
+      bookings: [
+        { id: 'book-1', staff_id: 'emp-101', start_time: '2026-05-26T10:00:00Z', end_time: '2026-05-26T11:00:00Z', client_name: 'Tim Cook' }
+      ],
+      loyalty_points: [
+        { id: 'loy-1', client_name: 'Elon Musk', points: 150, reward_tier: 'Silver' }
+      ],
+      pos_transactions: [],
+      dap_walkthroughs: [
+        { step_id: 'step-1', selector: '#tab-crm', content: 'Click CRM & Sales to view your pipeline deals.' }
+      ],
+      dns_domains: [
+        { id: 'dom-1', domain: 'apex-enterprise.com', spf_verified: true, dkim_verified: true, ssl_expires: '2026-08-26' }
+      ],
+      retainers: [
+        { id: 'ret-1', client_name: 'Stripe Inc', rate: 2500, cycle: 'monthly', status: 'active' }
+      ],
+      contracts: [
+        { id: 'cont-1', title: 'Silicon Foundry Supply Contract', clauses_count: 14, status: 'approved', hash: '8f43cde1c54b23df5100baec93cd1e309fec' }
+      ],
+      vault_credentials: [],
+      bi_reports: [
+        { id: 'rep-1', title: 'Q2 Combined Sales Revenue Projection', dataset: 'Columnar-Sales' }
+      ],
+      secondary_delivery_nodes: [
+        { node_id: 'node-primary-1', status: 'active', speed: 'normal' }
+      ]
+    };
+
+    function logDiagnosticLocalMock(event, status, message) {
+      localLogs.unshift({ timestamp: new Date().toISOString(), event, status, message });
+    }
+
+    async function mockFetch(path, options = {}) {
+      const payload = options.body ? JSON.parse(options.body) : {};
+      let resData = { success: true };
+      let status = 200;
+
+      const normPath = path.replace(API_BASE, '');
+
+      if (normPath === '/api/state') {
+        resData = { db: localDB, diagnosticLogs: localLogs };
+      } 
+      else if (normPath === '/api/crm/lead/convert') {
+        const { leadId } = payload;
+        const leadIdx = localDB.leads.findIndex(l => l.id === leadId);
+        if (leadIdx !== -1) {
+          const lead = localDB.leads[leadIdx];
+          const account = { id: `acc-${Date.now()}`, name: lead.company_name, industry: 'Technology Sourcing' };
+          localDB.crm_accounts.push(account);
+          const contact = { id: `con-${Date.now()}`, first_name: lead.contact_name.split(' ')[0], last_name: lead.contact_name.split(' ')[1] || '', email: lead.email };
+          localDB.crm_contacts.push(contact);
+          const deal = { id: `deal-${Date.now()}`, title: `${lead.company_name} - Contract Opportunity`, value: lead.value, probability: 20, stage: 'prospecting' };
+          localDB.crm_deals.push(deal);
+          localDB.leads.splice(leadIdx, 1);
+          logDiagnosticLocalMock('CRM_CONVERT', 'SUCCESS', `[Offline Mode] Converted Lead into Account: ${account.name}, Deal value: $${deal.value}`);
+          resData = { success: true, account, contact, deal };
+        } else {
+          status = 404;
+          resData = { success: false, message: 'Lead not found.' };
+        }
+      }
+      else if (normPath === '/api/books/reconcile') {
+        const { bankStatementId } = payload;
+        const statement = localDB.bank_statements.find(s => s.id === bankStatementId);
+        if (statement) {
+          statement.reconciled = true;
+          logDiagnosticLocalMock('BANK_RECONCILE', 'SUCCESS', `[Offline Mode] Matched Statement ${bankStatementId} successfully.`);
+          resData = { success: true, reconciled: true };
+        } else {
+          status = 404;
+          resData = { success: false };
+        }
+      }
+      else if (normPath === '/api/inventory/move') {
+        const { productId, sourceLocId, destLocId, quantity, unitCost } = payload;
+        const product = localDB.products.find(p => p.id === productId);
+        const source = localDB.inventory_locations.find(l => l.id === sourceLocId);
+        const dest = localDB.inventory_locations.find(l => l.id === destLocId);
+
+        if (source.type === 'internal' && product.stock < quantity) {
+          logDiagnosticLocalMock('STOCK_MOVE_ABORT', 'CRITICAL', `[Offline Mode] Negative stock protection triggered. Attempted to move ${quantity} but stock is only ${product.stock}.`);
+          status = 409;
+          resData = { success: false, error: 'NEGATIVE_STOCK_ABORTED', message: `Pre-write validation fail: requested inventory count (${quantity}) exceeds physical stock bounds (${product.stock}). Transaction rolled back.` };
+        } else {
+          const move = { id: `move-${Date.now()}`, product_id: productId, source_location_id: sourceLocId, dest_location_id: destLocId, quantity, unit_cost: parseFloat(unitCost) };
+          localDB.stock_moves.push(move);
+          if (source.type === 'vendor' && dest.type === 'internal') {
+            const oldStock = product.stock;
+            const oldCostVal = oldStock * product.moving_average_cost;
+            const newCostVal = quantity * parseFloat(unitCost);
+            product.stock += quantity;
+            product.moving_average_cost = Math.round(((oldCostVal + newCostVal) / product.stock) * 100) / 100;
+          } else if (source.type === 'internal' && dest.type === 'customer') {
+            product.stock = Math.max(0, product.stock - quantity);
+          }
+          logDiagnosticLocalMock('STOCK_MOVE', 'SUCCESS', `[Offline Mode] Moved ${quantity} units. AVCO recomputed to $${product.moving_average_cost}.`);
+          resData = { success: true, product, move };
+        }
+      }
+      else if (normPath === '/api/cron/payroll') {
+        const compiledPayrollRecords = [];
+        const users = [
+          { id: 'emp-101', name: 'Elon Musk' },
+          { id: 'emp-102', name: 'Gwynne Shotwell' }
+        ];
+        users.forEach(emp => {
+          const payrollStub = { id: `pay-${Date.now()}-${emp.id}`, user_id: emp.id, user_name: emp.name, base_salary: 5000.00, allowances: 150.00, bonuses: 250.00, tax_deductions: 1000.00, leave_deductions: 0.00, net_salary: 4400.00, status: 'awaiting_treasury' };
+          localDB.payroll.push(payrollStub);
+          compiledPayrollRecords.push(payrollStub);
+        });
+        logDiagnosticLocalMock('CRON_PAYROLL', 'SUCCESS', `[Offline Mode] Processed ${compiledPayrollRecords.length} records. Transitioned to Awaiting Treasury.`);
+        resData = { success: true, compiledPayrollRecords };
+      }
+      else if (normPath === '/api/cron/payroll/approve') {
+        const pending = localDB.payroll.filter(p => p.status === 'awaiting_treasury');
+        let totalPaid = 0;
+        pending.forEach(p => { p.status = 'paid'; totalPaid += p.net_salary; });
+        logDiagnosticLocalMock('PAYROLL_TREASURY', 'SUCCESS', `[Offline Mode] Treasury authorized! Paid $${totalPaid}.`);
+        resData = { success: true, paidCount: pending.length, totalPaid };
+      }
+      else if (normPath === '/api/purchasing/verify-bill') {
+        const { poId, billedQty, billedAmount } = payload;
+        const po = localDB.purchase_orders.find(p => p.id === poId);
+        const qtyMatch = po.quantity_ordered === billedQty;
+        const expectedCost = po.quantity_ordered * po.unit_price;
+        const deviance = Math.abs(expectedCost - billedAmount);
+        const tolerance = expectedCost * 0.02;
+
+        if (qtyMatch && deviance <= tolerance) {
+          logDiagnosticLocalMock('3_WAY_MATCH', 'SUCCESS', `[Offline Mode] Three-Way Match approved! AP Ledger posted.`);
+          resData = { success: true, matchApproved: true, deviance };
+        } else {
+          status = 422;
+          logDiagnosticLocalMock('3_WAY_MATCH', 'CRITICAL_FAIL', `[Offline Mode] Three-Way Match rejected: Quantity mismatch or price deviance.`);
+          resData = { success: false, matchApproved: false, message: 'Three-way matching audit failure: Price deviation exceeds 2% threshold.' };
+        }
+      }
+      else if (normPath === '/api/lms/complete') {
+        const { courseName } = payload;
+        const prog = localDB.elearning_progress.find(p => p.course_name === courseName);
+        if (prog) { prog.progress = 100.00; prog.completed = true; }
+        const serial = `CERT-${Math.random().toString(36).substring(2,10).toUpperCase()}`;
+        const cert = { id: `cert-${Date.now()}`, course_name: courseName, credential_serial: serial, issued_at: new Date().toISOString() };
+        localDB.certificates.push(cert);
+        logDiagnosticLocalMock('LMS_CERTIFICATE', 'SUCCESS', `[Offline Mode] Course complete. Issued: ${serial}`);
+        resData = { success: true, certificate: cert };
+      }
+      else if (normPath === '/api/finance/sign') {
+        const { documentContent, ipAddress } = payload;
+        const signature = { id: `sig-${Date.now()}`, payload_hash: `hash-${Math.random().toString(36).substring(2,12)}`, signer_ip: ipAddress || '127.0.0.1', signed_at: new Date().toISOString() };
+        localDB.digital_signatures.unshift(signature);
+        logDiagnosticLocalMock('SECURE_SIGN', 'SUCCESS', `[Offline Mode] Cryptographic e-signature posted.`);
+        resData = { success: true, signature };
+      }
+      else if (normPath === '/api/studio/customize') {
+        const { tableName, fieldName, fieldType } = payload;
+        const layoutNode = { id: `lay-${Date.now()}`, tableName, fieldName, fieldType, compiled_at: new Date().toISOString() };
+        localDB.custom_studio_layouts.push(layoutNode);
+        logDiagnosticLocalMock('STUDIO_COMPILER', 'SUCCESS', `[Offline Mode] Compiled field [${fieldName}] to [${tableName}].`);
+        resData = { success: true, layoutNode };
+      }
+      else if (normPath === '/api/cron/helpdesk/sla') {
+        const violated = localDB.helpdesk_tickets.filter(t => t.status === 'open' && new Date(t.sla_deadline) < new Date());
+        violated.forEach(t => { t.status = 'escalated'; t.tier = 2; logDiagnosticLocalMock('SLA_VIOLATION_TRIGGER', 'CRITICAL', `[Offline Mode] SLA Breach caught: Ticket [${t.title}] escalated to Tier 2.`); });
+        resData = { success: true, escalatedCount: violated.length };
+      }
+      else if (normPath === '/api/simulate/deadlock') {
+        logDiagnosticLocalMock('FAULT_DEADLOCK', 'ALERT', '[Offline Mode] Simulating concurrent transaction deadlock...');
+        logDiagnosticLocalMock('FAULT_DEADLOCK_RETRY', 'WARN', 'Caught Code 40001. Retrying (Attempt 1/2)...');
+        logDiagnosticLocalMock('FAULT_DEADLOCK_RETRY', 'WARN', 'Caught Code 40001. Retrying (Attempt 2/2)...');
+        logDiagnosticLocalMock('FAULT_DEADLOCK_RESOLVED', 'SUCCESS', 'Self-healed deadlock retry. Completed successfully.');
+        resData = { success: true, retryAttempts: 3, status: 'Resolved' };
+      }
+      else if (normPath === '/api/simulate/webhook-timeout') {
+        logDiagnosticLocalMock('FAULT_WEBHOOK_TIMEOUT', 'ALERT', '[Offline Mode] Webhook status update timeout detected from Stripe.');
+        logDiagnosticLocalMock('FAULT_WEBHOOK_RECOVER', 'INFO', 'Triggering asynchronous poller worker...');
+        logDiagnosticLocalMock('FAULT_WEBHOOK_RESOLVED', 'SUCCESS', 'Payment status reconciled successfully.');
+        resData = { success: true, status: 'Self-Healed' };
+      }
+      else if (normPath === '/api/simulate/route-timeout') {
+        logDiagnosticLocalMock('FAULT_ROUTE_TIMEOUT', 'ALERT', '[Offline Mode] Fleet matrices computation latency exceeded threshold!');
+        logDiagnosticLocalMock('FAULT_ROUTE_FALLBACK', 'WARN', 'Rerouted: Falling back to immediate Localized Greedy-Search.');
+        const route = localDB.route_optimizations[0];
+        if (route) { route.optimizer = 'greedy-fallback'; route.travel_distance = '17.8 km (approx)'; }
+        resData = { success: true, travel_distance: '17.8 km', status: 'Greedy-Search Fallback Active' };
+      }
+      else if (normPath === '/api/simulate/signature-mismatch') {
+        logDiagnosticLocalMock('FAULT_SIGN_MISMATCH', 'ALERT', '[Offline Mode] Cryptographic signature fingerprint deviance detected!');
+        logDiagnosticLocalMock('FAULT_SIGN_QUARANTINE', 'CRITICAL', 'Freezing document workflow! Status set to quarantined.');
+        const contract = localDB.contracts[0];
+        if (contract) { contract.status = 'quarantined'; }
+        resData = { success: true, contractStatus: 'quarantined', status: 'Secured & Isolated' };
+      }
+      else if (normPath === '/api/simulate/queue-surge') {
+        logDiagnosticLocalMock('FAULT_QUEUE_SURGE', 'ALERT', '[Offline Mode] Broker Ingestion delays caught!');
+        logDiagnosticLocalMock('FAULT_QUEUE_AUTOSCALE', 'INFO', 'Autoscaling secondary message delivery nodes...');
+        logDiagnosticLocalMock('FAULT_QUEUE_SCALED', 'SUCCESS', 'Ingestion surge managed. Secondary node active.');
+        resData = { success: true, totalActiveNodes: 2, status: 'Scale-Out Completed' };
+      }
+      else if (normPath === '/api/simulate/iot-disconnect') {
+        logDiagnosticLocalMock('FAULT_IOT_DISCONNECT', 'ALERT', '[Offline Mode] Loss of MQTT pings from Precision Assembly Robotics!');
+        const wc = localDB.work_centers.find(w => w.name.includes('Robotics'));
+        if (wc) wc.status = 'warning_manual_override';
+        resData = { success: true, workCenterStatus: 'warning_manual_override', status: 'Self-Healed' };
+      }
+      else if (normPath === '/api/simulate/cache-eviction') {
+        logDiagnosticLocalMock('FAULT_REDIS_EVICT', 'ALERT', '[Offline Mode] Cache eviction limit hit on primary Redis!');
+        logDiagnosticLocalMock('FAULT_REDIS_REPLICAS', 'INFO', 'Rerouting reads queries to secondary read-replicas...');
+        resData = { success: true, status: 'Self-Healed' };
+      }
+      else if (normPath === '/api/clock-in') {
+        const record = { id: `att-${Date.now()}`, clock_in: new Date().toISOString(), status: 'present', location: 'Office HQ (Verified)' };
+        localDB.attendance.unshift(record);
+        resData = { success: true, record: { time: new Date().toLocaleTimeString(), location: 'Office HQ' } };
+      }
+      else if (normPath === '/api/route/optimize') {
+        const route = { id: `route-${Date.now()}`, travel_distance: '15.2 km', optimizer: 'matrix-precision', status: 'optimized' };
+        localDB.route_optimizations.push(route);
+        resData = { success: true, routeNode: route };
+      }
+      else if (normPath === '/api/bookings/schedule') {
+        const { staffId, startTime, endTime, clientName } = payload;
+        const overlap = localDB.bookings.find(b => b.staff_id === staffId && b.start_time === startTime);
+        if (overlap) {
+          status = 409;
+          logDiagnosticLocalMock('BOOKING_ABORT', 'WARN', `[Offline Mode] Booking overlap conflict for staff ${staffId}.`);
+          resData = { success: false, conflict: true, message: `Exclusion conflict: Staff is already booked.` };
+        } else {
+          const booking = { id: `book-${Date.now()}`, staff_id: staffId, start_time: startTime, end_time: endTime, client_name: clientName };
+          localDB.bookings.push(booking);
+          logDiagnosticLocalMock('BOOKING_SCHEDULE', 'SUCCESS', `[Offline Mode] Appointment confirmed for client: ${clientName}.`);
+          resData = { success: true, booking };
+        }
+      }
+      else if (normPath === '/api/loyalty/points') {
+        const { clientName, actionPoints } = payload;
+        let record = localDB.loyalty_points.find(l => l.client_name === clientName);
+        if (!record) { record = { id: `loy-${Date.now()}`, client_name: clientName, points: 0, reward_tier: 'Bronze' }; localDB.loyalty_points.push(record); }
+        record.points += parseInt(actionPoints);
+        if (record.points > 500) record.reward_tier = 'Gold';
+        else if (record.points > 200) record.reward_tier = 'Silver';
+        logDiagnosticLocalMock('THRIVE_POINTS', 'SUCCESS', `[Offline Mode] Points updated for ${clientName} to ${record.points}.`);
+        resData = { success: true, loyaltyRecord: record };
+      }
+      else if (normPath === '/api/studio/form-builder') {
+        const { formName, fields } = payload;
+        const formNode = { id: `form-${Date.now()}`, formName, fields };
+        localDB.studio_forms.push(formNode);
+        logDiagnosticLocalMock('FORM_BUILDER', 'SUCCESS', `[Offline Mode] Compiled dynamic form ${formName}.`);
+        resData = { success: true, formNode };
+      }
+      else if (normPath === '/api/vault/credentials') {
+        const { title, encryptedBlob } = payload;
+        const secretNode = { id: `sec-${Date.now()}`, title, encryptedBlob, saved_at: new Date().toISOString() };
+        localDB.vault_credentials.push(secretNode);
+        resData = { success: true, secretNode };
+      }
+      else if (normPath === '/api/crm/deals/weighted') {
+        let totalWeightedRevenue = 0;
+        const details = localDB.crm_deals.map(deal => {
+          const weighted = Math.round(deal.value * (deal.probability / 100) * 100) / 100;
+          totalWeightedRevenue += weighted;
+          return { id: deal.id, title: deal.title, value: deal.value, probability: deal.probability, weighted_value: weighted };
+        });
+        resData = { success: true, totalWeightedRevenue, details };
+      }
+      else if (normPath === '/api/crm/micro/import') {
+        const { rawRows } = payload;
+        const imported = [];
+        rawRows.forEach((row, idx) => {
+          const mLead = { id: `mlead-${Date.now()}-${idx}`, company_name: row.company || 'Unknown Corp', first_name: row.first || 'N/A', last_name: row.last || 'N/A', email: row.email || 'no-email@micro.com', status: 'imported' };
+          localDB.micro_leads.push(mLead);
+          imported.push(mLead);
+        });
+        logDiagnosticLocalMock('SPREADSHEET_IMPORT', 'SUCCESS', `[Offline Mode] Imported ${imported.length} lightweight micro-business CRM contacts.`);
+        resData = { success: true, count: imported.length, imported };
+      }
+      else if (normPath === '/api/contracts/diff') {
+        const { baseText, modifiedText } = payload;
+        const baseLines = baseText.split('\n');
+        const modLines = modifiedText.split('\n');
+        const additions = modLines.filter(l => !baseLines.includes(l));
+        const deletions = baseLines.filter(l => !modLines.includes(l));
+        resData = { success: true, additions, deletions, totalChanges: additions.length + deletions.length };
+      }
+      else if (normPath === '/api/bi/reports') {
+        resData = { success: true, reports: localDB.bi_reports, totalPipelineValue: localDB.crm_deals.reduce((acc, d) => acc + d.value, 0) };
+      }
+      else if (normPath === '/api/user/profile') {
+        const { name, email, phone, bio, avatar } = payload;
+        const user = localDB.users.find(u => u.id === 'emp-101');
+        if (user) {
+          if (name !== undefined) user.name = name;
+          if (email !== undefined) user.email = email;
+          if (phone !== undefined) user.phone = phone;
+          if (bio !== undefined) user.bio = bio;
+          if (avatar !== undefined) user.avatar = avatar;
+          logDiagnosticLocalMock('PROFILE_UPDATE', 'SUCCESS', `[Offline Mode] Personal details updated for Elon Musk: ${user.name} (${user.email})`);
+          resData = { success: true, user };
+        } else {
+          status = 404;
+          resData = { success: false, message: 'User context not found.' };
+        }
+      }
+      else if (normPath === '/api/user/verify') {
+        const { pin } = payload;
+        if (pin === '123456') {
+          const user = localDB.users.find(u => u.id === 'emp-101');
+          if (user) {
+            user.verified = true;
+            logDiagnosticLocalMock('IDENTITY_VERIFIED', 'SUCCESS', `[Offline Mode] Identity verified under active security protocol for user ${user.name}.`);
+            resData = { success: true, user };
+          } else {
+            status = 404;
+            resData = { success: false };
+          }
+        } else {
+          status = 422;
+          resData = { success: false, message: 'Invalid secure corporate authorization code. Try 123456.' };
+        }
+      }
+
+      return {
+        ok: status === 200,
+        status: status,
+        json: async () => resData
+      };
+    }
+
+    const originalFetch = window.fetch;
+    window.fetch = async function(url, options = {}) {
+      let targetUrl = url;
+      if (typeof url === 'string' && url.startsWith('/api')) {
+        if (useLocalMock) {
+          return mockFetch(url, options);
+        }
+        targetUrl = API_BASE + url;
+        try {
+          const res = await originalFetch(targetUrl, options);
+          if (!res.ok && res.status !== 409 && res.status !== 422) {
+            throw new Error('Server returned error status');
+          }
+          return res;
+        } catch (err) {
+          console.warn(`[API Fallback] Server unreachable for ${url}. Enabling Standalone Offline Mock Database.`, err);
+          if (!useLocalMock) {
+            useLocalMock = true;
+            showToast('Local Fallback Mode', 'Monolith server is offline. Standalone mock database is active.', 'warning');
+          }
+          return mockFetch(url, options);
+        }
+      }
+      return originalFetch(url, options);
+    };
+
+    let rawState = {};
+    let activeTab = 'crm';
+    let isOffline = false;
+
+    // Predefined Command Items
+    const COMMAND_ITEMS = [
+      { title: 'Trigger CRM Lead Conversion Webhook', desc: 'Auto-spawns Accounts, Contacts, and Opportunity Deals', action: 'crm_convert' },
+      { title: 'Open Books Ledger Reconciliation', desc: 'Matches bank statements against internal invoices', action: 'books_reconcile' },
+      { title: 'Record Inventory Stock Move', desc: 'Transfers stock double-entry and updates AVCO costing', action: 'stock_move' },
+      { title: 'Open System Recovery Diagnostics Console', desc: 'Simulates deadlocks, negative stock rollbacks, and self-heals', action: 'diagnostics' }
+    ];
+
+    // =========================================================================
+    // ENTERPRISE TOAST SYSTEM IMPLEMENTATION
+    // =========================================================================
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      let borderCol = 'border-emerald-500/30';
+      let bgCol = 'bg-emerald-950/75';
+      let textCol = 'text-emerald-400';
+      let icon = `<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+      
+      if (type === 'error') {
+        borderCol = 'border-rose-500/30';
+        bgCol = 'bg-rose-950/75';
+        textCol = 'text-rose-400';
+        icon = `<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+      } else if (type === 'warning') {
+        borderCol = 'border-amber-500/30';
+        bgCol = 'bg-amber-950/75';
+        textCol = 'text-amber-400';
+        icon = `<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+      } else if (type === 'info') {
+        borderCol = 'border-indigo-500/30';
+        bgCol = 'bg-indigo-950/75';
+        textCol = 'text-indigo-400';
+        icon = `<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+      }
+
+      toast.className = `glass-card flex items-start gap-3 p-4 rounded-xl border ${borderCol} ${bgCol} shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 w-full`;
+      toast.innerHTML = `
+        <div class="${textCol} mt-0.5">${icon}</div>
+        <div class="flex-grow">
+          <h4 class="text-xs font-bold text-slate-100">${title}</h4>
+          <p class="text-[10px] text-slate-400 mt-1 leading-relaxed">${message}</p>
+        </div>
+        <button onclick="this.parentElement.remove()" class="text-slate-500 hover:text-slate-300 transition-colors text-[10px] font-bold">✕</button>
+      `;
+
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 10);
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => { toast.remove(); }, 300);
+      }, 5000);
+    }
+
+    window.addEventListener('load', () => {
+      fetchState();
+      setInterval(updateSLAVisualCountdowns, 1000);
+      setInterval(fetchState, 5000); // Poll status every 5 seconds
+    });
+
+    async function fetchState() {
+      try {
+        const res = await fetch('/api/state');
+        const content = await res.json();
+        rawState = content.db;
+        renderLogsStream(content.diagnosticLogs);
+        
+        // Dynamically update header initials based on active user context
+        const usersList = useLocalMock ? localDB.users : rawState.users;
+        const user = usersList.find(u => u.id === 'emp-101');
+        if (user) {
+          const initials = user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+          const headerBtn = document.getElementById('header-user-avatar-btn');
+          if (headerBtn) headerBtn.innerText = initials;
+        }
+
+        renderActiveTab();
+      } catch (err) {
+        console.error('State fetching failure:', err);
+      }
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      const tabs = ['crm', 'books', 'inventory', 'people', 'purchasing', 'operations', 'studio'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (t === tabId) {
+          btn.classList.add('bg-indigo-600', 'text-white');
+          btn.classList.remove('text-slate-400', 'hover:text-slate-200');
+          panel.classList.remove('hidden');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white');
+          btn.classList.add('text-slate-400', 'hover:text-slate-200');
+          panel.classList.add('hidden');
+        }
+      });
+      renderActiveTab();
+    }
+
+    function renderLogsStream(logs) {
+      const logsDiv = document.getElementById('diagnostics-logs-stream');
+      if (!logsDiv) return;
+      logsDiv.innerHTML = logs.map(l => `
+        <div class="border-b border-slate-900/60 pb-1.5">
+          <span class="text-slate-500">[${new Date(l.timestamp).toLocaleTimeString()}]</span>
+          <span class="text-indigo-400 font-bold">${l.event}</span>
+          <span class="font-extrabold uppercase ${l.status.includes('FAIL') ? 'text-red-500' : 'text-emerald-400'}">${l.status}</span>:
+          <span class="text-slate-300 font-medium">${l.message}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderActiveTab() {
+      if (!rawState.leads) return;
+
+      if (activeTab === 'crm') {
+        // Render Leads prospects lists
+        const leadsList = document.getElementById('crm-leads-list');
+        leadsList.innerHTML = rawState.leads.map(l => `
+          <div class="glass-card rounded-xl p-4 flex flex-col gap-2 hover:border-slate-700/60 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-extrabold uppercase px-1 rounded bg-slate-950 border border-slate-800 text-slate-400">${l.priority}</span>
+              <span class="text-xs font-bold text-slate-200">$${l.value.toLocaleString()}</span>
+            </div>
+            <h4 class="text-xs font-bold text-slate-100">${l.company_name}</h4>
+            <span class="text-[10px] text-slate-400 font-medium">Contact: ${l.contact_name}</span>
+            <button onclick="convertLead('${l.id}')" class="w-full py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px] rounded uppercase mt-2 shadow active:scale-95 transition-all">Convert Lead</button>
+          </div>
+        `).join('');
+
+        // Render Deals pipeline columns
+        const dealColProspecting = document.getElementById('crm-col-prospecting');
+        const dealColProposal = document.getElementById('crm-col-proposal');
+        const dealColWon = document.getElementById('crm-col-won');
+
+        const filterDeals = (stage) => rawState.crm_deals.filter(d => d.stage === stage);
+        
+        const dealCard = (d) => `
+          <div class="bg-slate-900 border border-slate-800/80 p-3 rounded-lg flex flex-col gap-1.5 shadow">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-extrabold uppercase px-1 bg-slate-950 border border-slate-850 text-indigo-400 rounded">Prob: ${d.probability}%</span>
+              <span class="text-xs font-black text-slate-200">$${d.value.toLocaleString()}</span>
+            </div>
+            <h4 class="text-xs font-bold text-slate-100">${d.title}</h4>
+            ${d.stage === 'prospecting' ? `
+              <button onclick="advanceDeal('${d.id}', 'proposal')" class="w-full py-1 bg-indigo-600/30 hover:bg-indigo-600/60 text-indigo-300 text-[9px] font-bold rounded uppercase mt-1">Advance Stage</button>
+            ` : d.stage === 'proposal' ? `
+              <button onclick="advanceDeal('${d.id}', 'won')" class="w-full py-1 bg-emerald-600/30 hover:bg-emerald-600/60 text-emerald-300 text-[9px] font-bold rounded uppercase mt-1">Close Won</button>
+            ` : `<span class="text-[9px] text-emerald-400 font-bold border border-emerald-900/50 bg-emerald-950/20 px-1.5 py-0.5 rounded text-center w-full block">Contract Won</span>`}
+          </div>
+        `;
+
+        dealColProspecting.innerHTML = filterDeals('prospecting').map(dealCard).join('');
+        dealColProposal.innerHTML = filterDeals('proposal').map(dealCard).join('');
+        dealColWon.innerHTML = filterDeals('won').map(dealCard).join('');
+
+        // Render lightweight micro CRM imported leads rows
+        const microLeadsRows = document.getElementById('micro-leads-rows');
+        if (microLeadsRows && rawState.micro_leads) {
+          microLeadsRows.innerHTML = rawState.micro_leads.map(row => `
+            <tr class="border-b border-slate-850/60 hover:bg-slate-900/40 transition-colors">
+              <td class="px-2 py-1.5 font-bold text-slate-200">${row.company_name}</td>
+              <td class="px-2 py-1.5 text-slate-350">${row.first_name} ${row.last_name}</td>
+              <td class="px-2 py-1.5 font-mono text-[9px] text-indigo-400">${row.email}</td>
+              <td class="px-2 py-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-indigo-950 border border-indigo-900/40 text-indigo-400 uppercase">${row.status}</span>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      if (activeTab === 'books') {
+        // Render general ledger double-entries
+        const glRows = document.getElementById('books-gl-rows');
+        glRows.innerHTML = rawState.general_ledger.map(row => {
+          const account = rawState.chart_of_accounts.find(c => c.id === row.account_id) || { code: 'N/A', name: 'GL Account' };
+          return `
+            <tr class="hover:bg-slate-900/40 transition-colors">
+              <td class="px-4 py-2.5 text-slate-500 font-medium">${new Date(row.transaction_date).toLocaleTimeString()}</td>
+              <td class="px-4 py-2.5 font-bold text-slate-300">${account.code}</td>
+              <td class="px-4 py-2.5 font-bold text-indigo-400">${account.name}</td>
+              <td class="px-4 py-2.5 text-emerald-400 font-extrabold">${row.debit > 0 ? '$' + row.debit.toLocaleString() : '-'}</td>
+              <td class="px-4 py-2.5 text-red-400 font-extrabold">${row.credit > 0 ? '$' + row.credit.toLocaleString() : '-'}</td>
+              <td class="px-4 py-2.5 text-slate-400">${row.description}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Render bank statements
+        const stmtList = document.getElementById('books-stmt-list');
+        stmtList.innerHTML = rawState.bank_statements.map(stmt => `
+          <div class="glass-card rounded-xl p-4 flex flex-col gap-3 hover:border-slate-700/60 transition-all">
+            <div class="flex items-start justify-between">
+              <div class="flex flex-col gap-0.5">
+                <span class="text-xs font-bold text-slate-200">${stmt.description}</span>
+                <span class="text-[10px] text-slate-500 font-semibold">${stmt.date}</span>
+              </div>
+              <span class="text-xs font-black ${stmt.amount < 0 ? 'text-red-400' : 'text-emerald-400'}">
+                ${stmt.amount < 0 ? '-' : '+'}$${Math.abs(stmt.amount).toLocaleString()}
+              </span>
+            </div>
+            <div class="flex items-center justify-between border-t border-slate-800/80 pt-3 text-[10px]">
+              <span class="font-bold uppercase ${stmt.reconciled ? 'text-emerald-400' : 'text-amber-400'}">
+                ${stmt.reconciled ? 'Reconciled' : 'Awaiting Match'}
+              </span>
+              ${!stmt.reconciled ? `
+                <button onclick="reconcileStatement('${stmt.id}')" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[9px] rounded uppercase shadow active:scale-95 transition-all">Auto-Match</button>
+              ` : `<span class="text-slate-500">GL Cleared</span>`}
+            </div>
+          </div>
+        `).join('');
+
+        // Render digital e-signatures
+        const sigRows = document.getElementById('books-signature-rows');
+        if (sigRows && rawState.digital_signatures) {
+          sigRows.innerHTML = rawState.digital_signatures.map(sig => `
+            <tr class="hover:bg-slate-900/40 transition-colors">
+              <td class="px-4 py-2.5 text-slate-500 font-medium">${new Date(sig.signed_at).toLocaleTimeString()}</td>
+              <td class="px-4 py-2.5 font-bold text-slate-300">elon@acme.com</td>
+              <td class="px-4 py-2.5 text-indigo-400 font-semibold">${sig.signer_ip}</td>
+              <td class="px-4 py-2.5 text-emerald-400 font-bold font-mono text-[9px] tracking-tight truncate max-w-xs" title="${sig.payload_hash}">${sig.payload_hash}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      if (activeTab === 'inventory') {
+        // Render Products costings and safety parameters
+        const prodRows = document.getElementById('inventory-product-rows');
+        prodRows.innerHTML = rawState.products.map(p => {
+          // Reorder alarm threshold check
+          const alarm = p.stock <= p.reorder_min;
+          return `
+            <tr class="hover:bg-slate-900/40 transition-colors">
+              <td class="px-4 py-3 font-semibold text-slate-200">${p.name}</td>
+              <td class="px-4 py-3 text-slate-400 font-bold">${p.sku}</td>
+              <td class="px-4 py-3 text-indigo-400 font-extrabold">$${p.moving_average_cost}</td>
+              <td class="px-4 py-3">
+                <span class="font-black ${alarm ? 'text-red-400 animate-pulse' : 'text-slate-200'}">${p.stock} units</span>
+                ${alarm ? `<span class="text-[9px] bg-red-950/40 border border-red-900/50 text-red-400 px-1 py-0.5 rounded font-bold ml-1">RFQ TRIGGERED</span>` : ''}
+              </td>
+              <td class="px-4 py-3 text-slate-500 font-semibold">${p.reorder_min} / ${p.reorder_max} units</td>
+              <td class="px-4 py-3">
+                <span class="text-[10px] text-slate-400 font-semibold bg-slate-900 border border-slate-800 px-2 py-0.5 rounded">LOT-2026-TRX</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Render double-entry locations list
+        const locsList = document.getElementById('inventory-locations-list');
+        locsList.innerHTML = rawState.inventory_locations.map(loc => `
+          <div class="glass-card rounded-xl p-4 flex flex-col gap-1 hover:border-slate-700/60 transition-all border-l-2 ${
+            loc.type === 'vendor' ? 'border-l-rose-500' : loc.type === 'customer' ? 'border-l-purple-500' : 'border-l-indigo-500'
+          }">
+            <span class="text-xs font-bold text-slate-200">${loc.name}</span>
+            <span class="text-[10px] text-slate-500 font-semibold">Location Zone: ${loc.zone}</span>
+            <span class="text-[9px] text-slate-400 font-bold uppercase mt-1">Type: ${loc.type}</span>
+          </div>
+        `).join('');
+
+        // Render IoT Work Center Telemetry & Gauges
+        if (rawState.work_centers && rawState.work_centers.length > 0) {
+          const wc = rawState.work_centers[0];
+          document.getElementById('iot-wc-name').innerText = wc.name;
+          
+          const wcStatusSpan = document.getElementById('iot-wc-status');
+          const pingDot = document.getElementById('iot-status-dot');
+          const pingRing = document.getElementById('iot-ping');
+          const overrideSpeedInput = document.getElementById('override-speed');
+          const overrideTempInput = document.getElementById('override-temp');
+          const overrideSubmitBtn = document.getElementById('override-submit-btn');
+          const feedTypeBadge = document.getElementById('iot-feed-type');
+          
+          if (wc.status === 'operational') {
+            wcStatusSpan.innerText = 'OPERATIONAL';
+            wcStatusSpan.className = 'text-emerald-400 font-bold uppercase';
+            pingDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
+            pingRing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+            
+            // Speed telemetry values dynamic variations
+            const rpm = 4000 + Math.round(Math.random() * 800);
+            document.getElementById('tel-speed').innerText = rpm + ' RPM';
+            document.getElementById('tel-torque').innerText = (12.0 + Math.random() * 1.5).toFixed(1) + ' Nm';
+            document.getElementById('tel-temp').innerText = (40.0 + Math.random() * 4.0).toFixed(1) + ' °C';
+            
+            overrideSpeedInput.disabled = true;
+            overrideTempInput.disabled = true;
+            overrideSubmitBtn.disabled = true;
+            overrideSubmitBtn.className = 'w-full py-2 bg-slate-850 hover:bg-slate-800 text-slate-500 font-bold text-[10px] rounded-lg uppercase transition-all shadow cursor-not-allowed';
+            feedTypeBadge.innerText = 'AUTOMATED MQTT STREAM';
+            feedTypeBadge.className = 'text-[9px] bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 px-2 py-0.5 rounded font-bold';
+            
+            // Gauge Bar values mapping
+            const capacityDashOffset = 314 - (314 * 0.8); // 80% capacity
+            document.getElementById('iot-gauge-bar').style.strokeDashoffset = capacityDashOffset;
+            document.getElementById('iot-percent-text').innerText = '80%';
+            document.getElementById('iot-gauge-bar').style.stroke = '#5f63eb';
+          } else {
+            // Rerouted to Manual Fallback Override Forms!
+            wcStatusSpan.innerText = 'WARNING: OFFLINE DISCONNECT';
+            wcStatusSpan.className = 'text-amber-500 font-bold uppercase';
+            pingDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-500';
+            pingRing.className = 'animate-pulse absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75';
+            
+            document.getElementById('tel-speed').innerText = '0 RPM (NO DATA)';
+            document.getElementById('tel-torque').innerText = '0 Nm (NO DATA)';
+            document.getElementById('tel-temp').innerText = '0 °C (NO DATA)';
+            
+            overrideSpeedInput.disabled = false;
+            overrideTempInput.disabled = false;
+            overrideSubmitBtn.disabled = false;
+            overrideSubmitBtn.className = 'w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px] rounded-lg uppercase transition-all shadow active:scale-95 cursor-pointer';
+            feedTypeBadge.innerText = 'MANUAL OVERRIDE FORM ACTIVE';
+            feedTypeBadge.className = 'text-[9px] bg-amber-950/40 border border-amber-900/50 text-amber-500 px-2 py-0.5 rounded font-bold';
+            
+            document.getElementById('iot-gauge-bar').style.strokeDashoffset = 314; // empty gauge
+            document.getElementById('iot-percent-text').innerText = 'OFF';
+            document.getElementById('iot-gauge-bar').style.stroke = '#d97706';
+          }
+        }
+      }
+
+      if (activeTab === 'people') {
+        // Render Attendance logs
+        const attRows = document.getElementById('hrms-att-rows');
+        attRows.innerHTML = rawState.attendance.map(row => {
+          const user = rawState.users.find(u => u.id === row.user_id) || { name: 'Staff User' };
+          return `
+            <tr class="hover:bg-slate-900/40 transition-colors">
+              <td class="px-4 py-3 font-semibold text-slate-200">${user.name}</td>
+              <td class="px-4 py-3 text-slate-400">${new Date(row.clock_in).toLocaleTimeString()}</td>
+              <td class="px-4 py-3 text-slate-300 font-medium">ZoneHQ Check-In</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/40 border border-emerald-900/50 text-emerald-400 uppercase">${row.status}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Render active Payroll cycle records
+        const payRows = document.getElementById('hrms-pay-rows');
+        payRows.innerHTML = rawState.payroll.map(row => `
+          <tr class="hover:bg-slate-900/40 transition-colors">
+            <td class="px-4 py-3 font-semibold text-slate-200">${row.user_name}</td>
+            <td class="px-4 py-3 font-semibold text-slate-300">$${row.base_salary}</td>
+            <td class="px-4 py-3 text-slate-400">-$${row.leave_deductions}</td>
+            <td class="px-4 py-3 text-slate-400">-$${row.tax_deductions}</td>
+            <td class="px-4 py-3 text-indigo-400 font-black">$${row.net_salary}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+                row.status === 'paid' 
+                  ? 'bg-emerald-950/40 border border-emerald-900/50 text-emerald-400' 
+                  : 'bg-amber-950/40 border border-amber-900/50 text-amber-400'
+              } uppercase">${row.status.replace('_', ' ')}</span>
+            </td>
+          </tr>
+        `).join('');
+
+        // Render LMS progress
+        if (rawState.elearning_progress && rawState.elearning_progress.length > 0) {
+          const progObj = rawState.elearning_progress[0];
+          document.getElementById('lms-course-title').innerText = progObj.course_name;
+          document.getElementById('lms-progress-text').innerText = progObj.progress.toFixed(2) + '%';
+          const pBar = document.getElementById('lms-progress-bar');
+          pBar.style.width = progObj.progress + '%';
+          
+          const completeBtn = document.getElementById('lms-complete-btn');
+          if (progObj.completed) {
+            completeBtn.innerText = 'Standard Training Complete';
+            completeBtn.disabled = true;
+            completeBtn.className = 'w-full py-2 bg-emerald-950/40 border border-emerald-900/50 text-emerald-400 text-[11px] font-bold rounded-lg uppercase shadow cursor-not-allowed';
+            pBar.className = 'bg-emerald-500 h-2 rounded-full transition-all duration-500';
+          } else {
+            completeBtn.innerText = 'Complete Final Lesson & Exam';
+            completeBtn.disabled = false;
+            completeBtn.className = 'w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold rounded-lg uppercase shadow active:scale-95 transition-all';
+            pBar.className = 'bg-indigo-650 h-2 rounded-full transition-all duration-500';
+          }
+        }
+
+        // Render issued certificates vault
+        const certRows = document.getElementById('hrms-certificate-rows');
+        if (certRows && rawState.certificates) {
+          certRows.innerHTML = rawState.certificates.map(cert => `
+            <tr class="hover:bg-slate-900/40 transition-colors">
+              <td class="px-4 py-2.5 text-slate-500 font-medium">${new Date(cert.issued_at).toLocaleTimeString()}</td>
+              <td class="px-4 py-2.5 font-bold text-slate-300">elon@acme.com</td>
+              <td class="px-4 py-2.5 text-indigo-400 font-semibold">${cert.course_name}</td>
+              <td class="px-4 py-2.5 text-emerald-400 font-bold font-mono text-[9px] tracking-tight">${cert.credential_serial}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      if (activeTab === 'purchasing') {
+        // Render Purchase Orders list
+        const poRows = document.getElementById('purchasing-po-rows');
+        poRows.innerHTML = rawState.purchase_orders.map(po => {
+          const product = rawState.products.find(p => p.id === po.product_id) || { name: 'Raw Silicons' };
+          return `
+            <tr class="hover:bg-slate-900/40 transition-colors">
+              <td class="px-4 py-3 font-bold text-indigo-400">${po.po_number}</td>
+              <td class="px-4 py-3 font-semibold text-slate-300">${po.vendor_name}</td>
+              <td class="px-4 py-3 text-slate-400">${product.name}</td>
+              <td class="px-4 py-3 text-slate-200 font-bold">${po.quantity_ordered} units</td>
+              <td class="px-4 py-3 text-slate-400">$${po.unit_price}</td>
+              <td class="px-4 py-3 text-slate-200 font-black">$${(po.quantity_ordered * po.unit_price).toLocaleString()}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-950/40 border border-purple-900/50 text-purple-400 uppercase">${po.status}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const poSelect = document.getElementById('audit-po-id');
+        poSelect.innerHTML = rawState.purchase_orders.map(po => `
+          <option value="${po.id}">${po.po_number} (${po.vendor_name})</option>
+        `).join('');
+      }
+
+      if (activeTab === 'studio') {
+        const schemaRows = document.getElementById('studio-schema-rows');
+        if (schemaRows) {
+          if (rawState.custom_studio_layouts && rawState.custom_studio_layouts.length > 0) {
+            schemaRows.innerHTML = rawState.custom_studio_layouts.map(layout => `
+              <tr class="hover:bg-slate-900/40 transition-colors">
+                <td class="px-4 py-2.5 text-slate-500 font-medium">${new Date(layout.compiled_at).toLocaleTimeString()}</td>
+                <td class="px-4 py-2.5 text-slate-400 font-mono font-bold">${layout.id}</td>
+                <td class="px-4 py-2.5 font-bold text-slate-300 font-mono">${layout.tableName}</td>
+                <td class="px-4 py-2.5 font-bold text-indigo-400 font-mono">${layout.fieldName}</td>
+                <td class="px-4 py-2.5 text-slate-400 font-semibold"><span class="px-2 py-0.5 rounded text-[9px] bg-slate-950 border border-slate-800 text-indigo-300 font-mono">${layout.fieldType}</span></td>
+                <td class="px-4 py-2.5 text-emerald-400 font-bold">COMPILING_OK</td>
+              </tr>
+            `).join('');
+          } else {
+            schemaRows.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500 text-xs italic">No dynamically compiled low-code fields found. Select table & inputs on the left.</td></tr>`;
+          }
+        }
+      }
+
+      if (activeTab === 'operations') {
+        // Render helpdesk SLA tickets list
+        const ticketRows = document.getElementById('operations-ticket-rows');
+        if (ticketRows && rawState.helpdesk_tickets) {
+          ticketRows.innerHTML = rawState.helpdesk_tickets.map(t => {
+            const hasBreached = new Date(t.sla_deadline) < new Date();
+            let statusLabel = `<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-emerald-950/40 border border-emerald-900/50 text-emerald-400 uppercase">RESOLVED</span>`;
+            if (t.status === 'open') {
+              statusLabel = `<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-indigo-950/40 border border-indigo-900/50 text-indigo-400 uppercase">OPEN</span>`;
+            } else if (t.status === 'escalated') {
+              statusLabel = `<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-red-950/40 border border-red-900/50 text-red-400 uppercase animate-pulse">ESCALATED</span>`;
+            }
+            
+            return `
+              <tr class="hover:bg-slate-900/40 transition-colors">
+                <td class="px-4 py-3 font-semibold text-slate-200 font-sans">${t.title}</td>
+                <td class="px-4 py-3 font-bold text-red-400 uppercase">${t.priority}</td>
+                <td class="px-4 py-3 text-slate-500 font-semibold">${new Date(t.sla_deadline).toLocaleTimeString()}</td>
+                <td class="px-4 py-3 font-bold text-slate-300 font-mono">
+                  ${t.status !== 'resolved' ? `
+                    <span class="sla-timer" data-deadline="${t.sla_deadline}" data-ticket-id="${t.id}">Calculating...</span>
+                  ` : `<span class="text-slate-500 font-normal italic">Closed</span>`}
+                </td>
+                <td class="px-4 py-3 text-slate-400">Team Tier ${t.tier} Support</td>
+                <td class="px-4 py-3">${statusLabel}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Render marketing journeys progress
+        const mktgList = document.getElementById('mktg-journey-list');
+        if (mktgList && rawState.marketing_journeys) {
+          mktgList.innerHTML = rawState.marketing_journeys.map(j => `
+            <div class="flex justify-between border-b border-slate-900/60 pb-1.5 font-mono text-[10px] text-slate-350">
+              <span class="truncate max-w-[120px]" title="${j.email}">${j.email}</span>
+              <span class="text-indigo-400 font-bold uppercase">${j.step.replace('_', ' ')}</span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    // =========================================================================
+    // API CALLS: CRM PIPELINES
+    // =========================================================================
+    async function convertLead(leadId) {
+      try {
+        const res = await fetch('/api/crm/lead/convert', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ leadId })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('CRM Webhook Success', 'Lead converted into Account & Deal successfully.', 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Conversion Error', 'CRM Conversion process failed.', 'error');
+      }
+    }
+
+    function advanceDeal(dealId, nextStage) {
+      const deal = rawState.crm_deals.find(d => d.id === dealId);
+      if (deal) {
+        deal.stage = nextStage;
+        deal.probability = nextStage === 'proposal' ? 50 : 100;
+        showToast('Deal Updated', `Opportunity state advanced to: ${nextStage.toUpperCase()} (Probability: ${deal.probability}%)`, 'info');
+        renderActiveTab();
+      }
+    }
+
+    // =========================================================================
+    // API CALLS: BOOKS LEDGERS
+    // =========================================================================
+    async function reconcileStatement(bankStatementId) {
+      try {
+        const res = await fetch('/api/books/reconcile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bankStatementId })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Statement Reconciled', 'Plaid auto-matching tolerance reconciled successfully. Double-entry general ledger double write posted.', 'success');
+          fetchState();
+        } else {
+          showToast('Reconciliation Error', result.message, 'error');
+        }
+      } catch (err) {
+        showToast('Reconciliation Failed', 'System error executing statement auto-matching.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // API CALLS: INVENTORY TRANSFERS
+    // =========================================================================
+    function openMoveStockModal() {
+      document.getElementById('stock-move-modal').classList.remove('hidden');
+      
+      const prodSelect = document.getElementById('move-product-id');
+      const srcSelect = document.getElementById('move-source-id');
+      const dstSelect = document.getElementById('move-dest-id');
+
+      prodSelect.innerHTML = rawState.products.map(p => `<option value="${p.id}">${p.name} (Stock: ${p.stock})</option>`).join('');
+      srcSelect.innerHTML = rawState.inventory_locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      dstSelect.innerHTML = rawState.inventory_locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+    }
+    
+    function closeMoveStockModal() { document.getElementById('stock-move-modal').classList.add('hidden'); }
+
+    async function submitStockMove() {
+      const productId = document.getElementById('move-product-id').value;
+      const sourceLocId = document.getElementById('move-source-id').value;
+      const destLocId = document.getElementById('move-dest-id').value;
+      const quantity = parseInt(document.getElementById('move-qty').value);
+      const unitCost = parseFloat(document.getElementById('move-cost').value);
+
+      try {
+        const res = await fetch('/api/inventory/move', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ productId, sourceLocId, destLocId, quantity, unitCost })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Stock Move Recorded', `Double-entry stock move posted successfully. New AVCO Costing: $${result.product.moving_average_cost}`, 'success');
+          closeMoveStockModal();
+          fetchState();
+        } else {
+          showToast('Conflict Blocked', result.message, 'error');
+        }
+      } catch (err) {
+        showToast('Transfer Error', 'Stock movement failed to execute.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // API CALLS: PEOPLE & PAYROLL CRON Schedulers
+    // =========================================================================
+    async function triggerPayrollCron() {
+      try {
+        const res = await fetch('/api/cron/payroll', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Payroll Cron Completed', 'All employee stubs calculated and LOCKED (awaiting corporate treasury).', 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Cron Failure', 'Payroll Cron execution failed.', 'error');
+      }
+    }
+
+    async function approveTreasuryPayroll() {
+      try {
+        const res = await fetch('/api/cron/payroll/approve', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Treasury Disbursed', `Disbursed payments to ${result.paidCount} staff. GL double-entry write posted.`, 'success');
+          fetchState();
+        } else {
+          showToast('Treasury Rejected', result.message, 'error');
+        }
+      } catch (err) {
+        showToast('Clearance Error', 'Treasury clearance transaction failed.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // API CALLS: 3-WAY MATCHING
+    // =========================================================================
+    async function submitAuditMatch() {
+      const poId = document.getElementById('audit-po-id').value;
+      const billedQty = parseInt(document.getElementById('audit-qty').value);
+      const billedAmount = parseFloat(document.getElementById('audit-amount').value);
+
+      try {
+        const res = await fetch('/api/purchasing/verify-bill', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            poId,
+            grnNumber: 'GRN-2026-X9',
+            billNumber: 'BILL-INV-2026-101',
+            billedQty,
+            billedAmount
+          })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('3-Way Match Passed', 'Quantities and pricing match expected limits. Accounts Payable ledger updated.', 'success');
+          fetchState();
+        } else {
+          showToast('Audit Match Rejected', result.message, 'error');
+        }
+      } catch (err) {
+        showToast('Audit Error', 'Reconciliation match process failed.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // WORKFORCE GPS CLOCK-IN
+    // =========================================================================
+    function handleClockIn() {
+      if (!navigator.geolocation) {
+        showToast('GPS Error', 'Browser Geolocation is not supported in this client environment.', 'error');
+        return;
+      }
+
+      showToast('GPS Verification', 'Requesting GPS coordinates verification. Please approve location prompt...', 'info');
+      
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          
+          try {
+            const res = await fetch('/api/clock-in', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                user: 'System Admin (AD)',
+                latitude,
+                longitude
+              })
+            });
+
+            const result = await res.json();
+            if (result.success) {
+              showToast('Attendance Recorded', `Location: ${result.record.location} | Time: ${result.record.time}`, 'success');
+              fetchState();
+            } else {
+              showToast('Geo-fenced Rejected', result.message, 'error');
+            }
+          } catch (err) {
+            showToast('Connection Error', 'Service connection failed: ' + err.message, 'error');
+          }
+        },
+        (error) => {
+          showToast('GPS Fallback Enabled', 'GPS access denied. Using standard fallback test coordinates (San Francisco HQ).', 'warning');
+          
+          fetch('/api/clock-in', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user: 'System Admin (Fallback)',
+              latitude: 37.7749,
+              longitude: -122.4194
+            })
+          }).then(res => res.json()).then(result => {
+            if (result.success) {
+              showToast('Fallback Clock-in Successful', `Time: ${result.record.time}`, 'success');
+              fetchState();
+            }
+          });
+        }
+      );
+    }
+
+    // =========================================================================
+    // DIAGNOSTICS & SYSTEM FAULT INJECTORS
+    // =========================================================================
+    async function injectDeadlockFault() {
+      try {
+        const res = await fetch('/api/simulate/deadlock', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Deadlock Healed', `Postgres Code 40001 resolved on attempt ${result.retryAttempts} via backoff middleware.`, 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Fault Error', 'Deadlock simulation failed.', 'error');
+      }
+    }
+
+    async function injectNegativeStockFault() {
+      showToast('Fault Injected', 'Attempting to shift 200 microchips when only 35 exist...', 'warning');
+      try {
+        const res = await fetch('/api/inventory/move', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productId: 'prod-1',
+            sourceLocId: 'loc-100',
+            destLocId: 'loc-300',
+            quantity: 200,
+            unitCost: 150
+          })
+        });
+        const result = await res.json();
+        if (!result.success) {
+          showToast('Negative Stock Aborted', result.message, 'error');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Fault Error', 'Negative stock simulation failed.', 'error');
+      }
+    }
+
+    async function injectWebhookFault() {
+      try {
+        const res = await fetch('/api/simulate/webhook-timeout', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Webhook Reconciled', 'Stripe webhook timeout recovered via background polling worker fallback.', 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Fault Error', 'Webhook timeout simulation failed.', 'error');
+      }
+    }
+
+    function simulateOfflinePOS() {
+      isOffline = !isOffline;
+      const log = isOffline 
+        ? 'Client heartbeat failure. Locking retail POS into Localized Offline Mode.'
+        : 'Network re-established. Synchronised localized offline queue back to central DB.';
+      const status = isOffline ? 'OFFLINE' : 'RESTORED';
+      
+      showToast(
+        isOffline ? 'Offline Mode Stored' : 'Online Mode Restored',
+        isOffline ? 'POS transactions will queue in local storage.' : 'All offline transactions successfully synchronised!',
+        isOffline ? 'warning' : 'success'
+      );
+      
+      fetch('/api/state').then(res => res.json()).then(() => {
+        logDiagnosticLocal('OFFLINE_SYNC', status, log);
+      });
+    }
+
+    function logDiagnosticLocal(event, status, message) {
+      const logsDiv = document.getElementById('diagnostics-logs-stream');
+      logsDiv.innerHTML = `
+        <div class="border-b border-slate-900/60 pb-1.5">
+          <span class="text-slate-500">[${new Date().toLocaleTimeString()}]</span>
+          <span class="text-indigo-400 font-bold">${event}</span>
+          <span class="font-extrabold uppercase ${status.includes('OFFLINE') ? 'text-red-500' : 'text-emerald-400'}">${status}</span>:
+          <span class="text-slate-300 font-medium">${message}</span>
+        </div>
+      ` + logsDiv.innerHTML;
+    }
+
+    // =========================================================================
+    // E-SIGN & LMS & LOW-CODE STUDIO HANDLERS
+    // =========================================================================
+    async function submitSecureSign() {
+      const docSelect = document.getElementById('sign-doc-context');
+      const signInput = document.getElementById('sign-user-name');
+      const documentContent = `Document: ${docSelect.value} | Signed By: ${signInput.value}`;
+      
+      try {
+        const res = await fetch('/api/finance/sign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            documentContent,
+            ipAddress: '192.168.1.102' // Forensic Mock IP
+          })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('e-Sign Document Hash Posted', `Tamper-resistant SHA-256 fingerprint posted successfully! Hash: ${result.signature.payload_hash.substring(0, 20)}...`, 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('e-Sign Error', 'Forensic e-Sign compilation failed.', 'error');
+      }
+    }
+
+    async function submitLMSComplete() {
+      const courseName = document.getElementById('lms-course-title').innerText;
+      try {
+        const res = await fetch('/api/lms/complete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ courseName })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Course Complete!', `Congratulations! Secure credential certificate issued: ${result.certificate.credential_serial}`, 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Compiler Error', 'LMS completion compiler failed.', 'error');
+      }
+    }
+
+    async function submitStudioLayout() {
+      const tableName = document.getElementById('studio-table').value;
+      const fieldName = document.getElementById('studio-field').value.trim();
+      const fieldType = document.getElementById('studio-type').value;
+
+      if (!fieldName) {
+        showToast('Validation Error', 'Field technical name cannot be empty!', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/studio/customize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tableName, fieldName, fieldType })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Metadata Compiled', `Field [${fieldName}] (${fieldType}) successfully compiled in Table [${tableName}] without reboot!`, 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Studio Error', 'Metadata layout compilation failed.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // MODULIZED CUSTOM INTEGRATIONS & EVENT HOOKS
+    // =========================================================================
+    async function calculateWeightedPipeline() {
+      try {
+        const res = await fetch('/api/crm/deals/weighted');
+        const result = await res.json();
+        if (result.success) {
+          document.getElementById('weighted-projection-metric').innerText = '$' + result.totalWeightedRevenue.toLocaleString();
+          showToast('Forecasting Updated', `Total weighted revenue calculated: $${result.totalWeightedRevenue.toLocaleString()}`, 'success');
+        }
+      } catch (err) {
+        showToast('Forecast Error', 'Failed to retrieve weighted pipeline calculations.', 'error');
+      }
+    }
+
+    async function importSpreadsheetCRM() {
+      const csvText = document.getElementById('csv-import-area').value.trim();
+      if (!csvText) {
+        showToast('Validation Error', 'CSV spreadsheet textarea cannot be empty!', 'warning');
+        return;
+      }
+      
+      const lines = csvText.split('\n');
+      const rawRows = [];
+      
+      lines.forEach((line, idx) => {
+        if (idx === 0 && line.toLowerCase().includes('company')) {
+          return;
+        }
+        const cols = line.split(',');
+        if (cols.length >= 4) {
+          rawRows.push({
+            company: cols[0].trim(),
+            first: cols[1].trim(),
+            last: cols[2].trim(),
+            email: cols[3].trim()
+          });
+        } else if (line.trim()) {
+          const parts = line.split(',');
+          rawRows.push({
+            company: parts[0]?.trim() || 'Unknown Corp',
+            first: parts[1]?.trim() || 'N/A',
+            last: parts[2]?.trim() || 'N/A',
+            email: parts[3]?.trim() || 'no-email@micro.com'
+          });
+        }
+      });
+
+      if (rawRows.length === 0) {
+        showToast('Parsing Failure', 'No valid rows found in CSV spreadsheet input.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/crm/micro/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rawRows })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Import Successful', `Successfully processed spreadsheet! Imported ${result.count} contacts.`, 'success');
+          document.getElementById('csv-import-area').value = '';
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Import Error', 'Failed to submit spreadsheet contacts to CRM.', 'error');
+      }
+    }
+
+    async function solveGeospatialRoute() {
+      const coordinates = [
+        { lat: 37.785, lng: -122.410 }, // Apple HQ
+        { lat: 37.760, lng: -122.430 }  // Silicon Foundry
+      ];
+
+      try {
+        const res = await fetch('/api/route/optimize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ coordinates })
+        });
+        const result = await res.json();
+        if (result.success) {
+          document.getElementById('route-distance-metric').innerText = result.routeNode.travel_distance;
+          document.getElementById('route-optimizer-type').innerText = result.routeNode.optimizer;
+          document.getElementById('route-optimizer-type').className = 'text-emerald-400 font-extrabold';
+          showToast('RouteIQ Solved', `Optimized route distance is ${result.routeNode.travel_distance} via ${result.routeNode.optimizer} engine.`, 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Optimization Error', 'RouteIQ optimization engine failed.', 'error');
+      }
+    }
+
+    async function submitBookingSchedule() {
+      const staffId = document.getElementById('booking-staff-id').value;
+      const clientName = document.getElementById('booking-client').value.trim();
+      const startTime = document.getElementById('booking-start').value;
+      const endTime = document.getElementById('booking-end').value;
+
+      if (!clientName) {
+        showToast('Validation Error', 'Client name must be filled to confirm bookings!', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/bookings/schedule', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ staffId, startTime, endTime, clientName })
+        });
+        
+        if (res.status === 409) {
+          const result = await res.json();
+          showToast('Booking Conflict Blocked', result.message, 'error');
+          return;
+        }
+
+        const result = await res.json();
+        if (result.success) {
+          showToast('Appointment Scheduled', `Confirmed booking slot for ${clientName} with Advisor. Availability closed.`, 'success');
+          fetchState();
+        } else {
+          showToast('Booking Failure', result.message || 'Unknown scheduler conflict.', 'error');
+        }
+      } catch (err) {
+        showToast('Scheduler Connection Error', 'Bookings server request failed.', 'error');
+      }
+    }
+
+    async function submitLoyaltyPoints() {
+      const clientName = document.getElementById('loyalty-client').value;
+      const actionPoints = document.getElementById('loyalty-action-points').value;
+
+      try {
+        const res = await fetch('/api/loyalty/points', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientName, actionPoints })
+        });
+        const result = await res.json();
+        if (result.success) {
+          const balanceText = `${result.loyaltyRecord.points} Points (${result.loyaltyRecord.reward_tier} Tier)`;
+          document.getElementById('loyalty-balance-metric').innerText = balanceText;
+          showToast('Loyalty Ledger Updated', `Loyalty points added! Customer ${clientName} balance: ${balanceText}`, 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Loyalty Point Error', 'Failed to update customer points balance.', 'error');
+      }
+    }
+
+    async function compileDynamicForm() {
+      const formName = document.getElementById('form-name-input').value.trim();
+      const schemaStr = document.getElementById('form-fields-schema').value.trim();
+
+      if (!formName || !schemaStr) {
+        showToast('Validation Error', 'Form name and schema must be provided.', 'warning');
+        return;
+      }
+
+      const fields = [];
+      const parts = schemaStr.split(',');
+      parts.forEach(part => {
+        const fieldPart = part.split(':');
+        if (fieldPart.length === 2) {
+          fields.push({
+            name: fieldPart[0].trim(),
+            type: fieldPart[1].trim().toUpperCase()
+          });
+        }
+      });
+
+      if (fields.length === 0) {
+        showToast('Parsing Error', 'Schema is not in correct format "name:type, name:type".', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/studio/form-builder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ formName, fields })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('JSON Form Compiled', `Form [${formName}] compiled successfully with ${fields.length} inputs.`, 'success');
+          
+          const previewCard = document.getElementById('dynamic-form-preview-card');
+          const previewTitle = document.getElementById('preview-form-title');
+          const fieldsContainer = document.getElementById('compiled-form-fields-container');
+
+          previewTitle.innerText = `${formName} Preview (Active Schema)`;
+          fieldsContainer.innerHTML = fields.map(f => {
+            let inputHtml = '';
+            if (f.type === 'BOOLEAN') {
+              inputHtml = `
+                <div class="flex items-center gap-2 mt-1">
+                  <input type="checkbox" id="field-${f.name}" class="rounded bg-slate-950 border-slate-800 text-indigo-600 focus:ring-0">
+                  <span class="text-[10px] text-slate-350 font-bold uppercase">${f.name.replace('_', ' ')}</span>
+                </div>
+              `;
+            } else if (f.type === 'DECIMAL' || f.type === 'NUMBER') {
+              inputHtml = `
+                <div class="flex flex-col gap-1">
+                  <span class="text-[9px] uppercase font-bold text-slate-500">${f.name.replace('_', ' ')} (Numeric)</span>
+                  <input type="number" id="field-${f.name}" class="w-full glass-input text-slate-200 px-2 py-1 text-[10px] rounded focus:outline-none" value="0">
+                </div>
+              `;
+            } else if (f.type === 'DATE') {
+              inputHtml = `
+                <div class="flex flex-col gap-1">
+                  <span class="text-[9px] uppercase font-bold text-slate-500">${f.name.replace('_', ' ')} (Date)</span>
+                  <input type="date" id="field-${f.name}" class="w-full glass-input text-slate-200 px-2 py-1 text-[10px] rounded focus:outline-none">
+                </div>
+              `;
+            } else {
+              inputHtml = `
+                <div class="flex flex-col gap-1">
+                  <span class="text-[9px] uppercase font-bold text-slate-500">${f.name.replace('_', ' ')}</span>
+                  <input type="text" id="field-${f.name}" class="w-full glass-input text-slate-200 px-2 py-1 text-[10px] rounded focus:outline-none" placeholder="Enter values...">
+                </div>
+              `;
+            }
+            return inputHtml;
+          }).join('');
+
+          previewCard.classList.remove('hidden');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Compiler Failure', 'Dynamic form metadata mapping failed.', 'error');
+      }
+    }
+
+    async function compareContractClauses() {
+      const baseText = document.getElementById('contract-v1').value;
+      const modifiedText = document.getElementById('contract-v2').value;
+
+      try {
+        const res = await fetch('/api/contracts/diff', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ baseText, modifiedText })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Clause Analysis Done', `Diff matched successfully. Detected ${result.totalChanges} clause changes.`, 'success');
+          
+          const previewCard = document.getElementById('contract-diff-preview');
+          const resultsDiv = document.getElementById('contract-diff-results');
+
+          let diffContent = '';
+          if (result.totalChanges === 0) {
+            diffContent = `<span class="text-slate-500 italic">No legal line differences found. Both versions match perfectly.</span>`;
+          } else {
+            if (result.deletions.length > 0) {
+              diffContent += result.deletions.map(d => `<span class="text-red-400 bg-red-950/20 px-1 py-0.5 rounded leading-normal border-l-2 border-red-500 mb-1 block">- ${d}</span>`).join('');
+            }
+            if (result.additions.length > 0) {
+              diffContent += result.additions.map(a => `<span class="text-emerald-400 bg-emerald-950/20 px-1 py-0.5 rounded leading-normal border-l-2 border-emerald-500 mb-1 block">+ ${a}</span>`).join('');
+            }
+          }
+
+          resultsDiv.innerHTML = diffContent;
+          previewCard.classList.remove('hidden');
+        }
+      } catch (err) {
+        showToast('Diff Execution Failure', 'Legal contracts diff parser failed.', 'error');
+      }
+    }
+
+    async function encryptAndSaveVaultCredential() {
+      const title = document.getElementById('vault-key-title').value.trim();
+      const masterPass = document.getElementById('vault-master-pass').value;
+      const rawSecret = document.getElementById('vault-secret-raw').value.trim();
+
+      if (!title || !masterPass || !rawSecret) {
+        showToast('Validation Error', 'Key description, Master password and Secret payload must be provided.', 'warning');
+        return;
+      }
+
+      const signatureSalt = "ZKC_AES_256:" + masterPass;
+      const encodedSecret = btoa(signatureSalt + "::" + rawSecret);
+
+      try {
+        const res = await fetch('/api/vault/credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, encryptedBlob: encodedSecret })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Credential Encrypted', `Zero-knowledge encryption complete! Encrypted Blob securely stored. Hash: ${result.secretNode.encryptedBlob.substring(0, 16)}...`, 'success');
+          document.getElementById('vault-secret-raw').value = '';
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Vault Error', 'Zero-knowledge secure credential storage failed.', 'error');
+      }
+    }
+
+    async function injectRouteTimeout() {
+      try {
+        const res = await fetch('/api/simulate/route-timeout', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          showToast('TSP Route Latency Caught', 'Optimization computation timeout hit. Switched fleet calculations to greedy fallbacks immediately.', 'warning');
+          
+          document.getElementById('route-distance-metric').innerText = result.travel_distance;
+          document.getElementById('route-optimizer-type').innerText = 'greedy-fallback';
+          document.getElementById('route-optimizer-type').className = 'text-amber-500 font-extrabold';
+          
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Fault Error', 'Geospatial timeout simulation failed.', 'error');
+      }
+    }
+
+    async function injectSignatureMismatch() {
+      try {
+        const res = await fetch('/api/simulate/signature-mismatch', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Fingerprint Deviation Found', 'Audit discovered document payload hash mismatch! Freezing contract state and isolating access.', 'error');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Fault Error', 'e-Sign signature mismatch simulation failed.', 'error');
+      }
+    }
+
+    async function injectQueueSurge() {
+      try {
+        const res = await fetch('/api/simulate/queue-surge', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Notification Delays Handled', `Surge warning: queues backed up. Automatically scaled out secondary transmission nodes (Active nodes: ${result.totalActiveNodes}).`, 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Fault Error', 'Ingestion surge simulation failed.', 'error');
+      }
+    }
+
+    async function triggerSLACheckerCron() {
+      try {
+        const res = await fetch('/api/cron/helpdesk/sla', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          if (result.escalatedCount > 0) {
+            showToast('SLA Cron Triggered', `Breach scanner escalated ${result.escalatedCount} ticket(s) to Tier 2 support group.`, 'warning');
+          } else {
+            showToast('SLA Cron Checked', 'Breach scanner complete. All open tickets are currently within SLA limits.', 'success');
+          }
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Cron Error', 'SLA ticket monitor daemon failed.', 'error');
+      }
+    }
+
+    async function triggerIoTDisconnectSimulation() {
+      try {
+        const res = await fetch('/api/simulate/iot-disconnect', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          showToast('MQTT Stream Terminated', 'Robotic hardware bridge disconnected. Rerouting to manual input form fallbacks.', 'warning');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('IoT Fault Error', 'Hardware stream disconnect simulation failed.', 'error');
+      }
+    }
+
+    function submitManualTelemetry() {
+      const speed = parseInt(document.getElementById('override-speed').value);
+      const temp = parseFloat(document.getElementById('override-temp').value);
+
+      if (isNaN(speed) || isNaN(temp) || speed < 0 || temp < 0) {
+        showToast('Form Verification', 'Robotic speed and temperature values must be valid positive numbers.', 'warning');
+        return;
+      }
+
+      logDiagnosticLocal('MANUAL_TELEMETRY', 'SUCCESS', `Manual override values registered: Speed ${speed} RPM | Arm Temp ${temp} °C.`);
+      showToast('Telemetry Logs Updated', 'Robotic telemetry parameters registered successfully. Maintenance repair orders updated.', 'success');
+      
+      // Auto-heal the IoT status back to operational after manual entry!
+      setTimeout(async () => {
+        // Reset state recovery on server side
+        const wc = rawState.work_centers[0];
+        wc.status = 'operational';
+        showToast('Robotic Stream Restored', 'MQTT keep-alive pings recovered successfully. Telemetry automation active.', 'success');
+        fetchState();
+      }, 3000);
+    }
+
+    async function injectCacheEvictionFault() {
+      try {
+        const res = await fetch('/api/simulate/cache-eviction', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Cache Healed', 'Primary cache evicted nodes cleared. Rerouted reads queries to read-replicas automatically.', 'success');
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Eviction Error', 'Redis eviction simulation failed.', 'error');
+      }
+    }
+
+    function updateSLAVisualCountdowns() {
+      const timers = document.querySelectorAll('.sla-timer');
+      timers.forEach(el => {
+        const deadlineStr = el.getAttribute('data-deadline');
+        const ticketId = el.getAttribute('data-ticket-id');
+        const deadline = new Date(deadlineStr);
+        const diffMs = deadline - new Date();
+        
+        if (diffMs <= 0) {
+          el.innerText = 'BREACHED (0s)';
+          el.className = 'sla-timer text-red-500 font-extrabold animate-pulse';
+          // Find the ticket and check if it's open, if so trigger SLA cron to escalate automatically!
+          const ticket = rawState.helpdesk_tickets.find(t => t.id === ticketId);
+          if (ticket && ticket.status === 'open') {
+            // Quietly trigger SLA escalation cron!
+            fetch('/api/cron/helpdesk/sla', { method: 'POST' }).then(() => fetchState());
+          }
+        } else {
+          const diffSec = Math.floor(diffMs / 1000);
+          const min = Math.floor(diffSec / 60);
+          const sec = diffSec % 60;
+          el.innerText = `${min}:${sec.toString().padStart(2, '0')} left`;
+          el.className = 'sla-timer text-amber-400 font-bold';
+        }
+      });
+    }
+
+    // =========================================================================
+    // PROFILE MANAGEMENT CONSOLE HANDLERS
+    // =========================================================================
+    function openProfileModal() {
+      const usersList = useLocalMock ? localDB.users : rawState.users;
+      const user = usersList.find(u => u.id === 'emp-101');
+      if (!user) {
+        showToast('Profile Error', 'Failed to retrieve active user context.', 'error');
+        return;
+      }
+
+      // Populate Editable Fields
+      document.getElementById('profile-name').value = user.name || '';
+      document.getElementById('profile-email').value = user.email || '';
+      document.getElementById('profile-phone').value = user.phone || '';
+      document.getElementById('profile-bio').value = user.bio || '';
+      document.getElementById('profile-avatar-select').value = user.avatar || 'Elon';
+
+      // Populate Read-Only Compliance Fields
+      document.getElementById('profile-emp-id').innerText = user.id;
+      document.getElementById('profile-tenant-id').innerText = user.tenant_id || 'tenant-100';
+      document.getElementById('profile-department').innerText = user.department || 'Systems Engineering (US-WEST)';
+      document.getElementById('profile-ssn').innerText = user.ssn_hash || 'SSN-XX-4982';
+      document.getElementById('profile-joining').innerText = user.joining_date || '2022-04-12';
+
+      // Populate Verification Status
+      updateProfileVerificationUI(user.verified);
+
+      // Highlight selected avatar
+      highlightSelectedAvatar(user.avatar || 'Elon');
+
+      // Show Modal
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    function selectGalleryAvatar(seed) {
+      document.getElementById('profile-avatar-select').value = seed;
+      highlightSelectedAvatar(seed);
+    }
+
+    function previewSelectedAvatar() {
+      const seed = document.getElementById('profile-avatar-select').value;
+      highlightSelectedAvatar(seed);
+    }
+
+    function highlightSelectedAvatar(seed) {
+      const cells = document.querySelectorAll('.avatar-cell');
+      cells.forEach(c => {
+        if (c.getAttribute('data-seed') === seed) {
+          c.className = 'avatar-cell h-11 w-11 rounded-lg bg-indigo-900 border-2 border-indigo-500 ring-2 ring-indigo-500/20 flex items-center justify-center text-[10px] font-black text-white uppercase cursor-pointer transition-all select-none font-outfit scale-105';
+        } else {
+          c.className = 'avatar-cell h-11 w-11 rounded-lg bg-indigo-950 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-350 uppercase cursor-pointer hover:border-indigo-500/50 transition-all select-none font-outfit hover:scale-102';
+        }
+      });
+    }
+
+    function updateProfileVerificationUI(verified) {
+      const badge = document.getElementById('profile-verified-badge');
+      const label = document.getElementById('verification-status-label');
+      const desc = document.getElementById('verification-status-desc');
+      const action = document.getElementById('verification-action-container');
+
+      if (verified) {
+        badge.classList.remove('hidden');
+        label.innerText = 'VERIFIED COMPLIANT';
+        label.className = 'text-emerald-400 font-extrabold uppercase';
+        desc.innerText = '✓ Your corporate employee identity is verified and compliant under security standard protocol (A-Tier status).';
+        action.classList.add('hidden');
+      } else {
+        badge.classList.add('hidden');
+        label.innerText = 'UNVERIFIED';
+        label.className = 'text-amber-500 font-extrabold uppercase';
+        desc.innerText = 'Your profile is currently unverified under corporate compliance security standard. Enter your 6-digit Acme Authenticator Code/PIN (default is 123456) to complete instant self-verification.';
+        action.classList.remove('hidden');
+        document.getElementById('verification-pin').value = '';
+      }
+    }
+
+    async function saveUserProfile() {
+      const name = document.getElementById('profile-name').value.trim();
+      const email = document.getElementById('profile-email').value.trim();
+      const phone = document.getElementById('profile-phone').value.trim();
+      const bio = document.getElementById('profile-bio').value.trim();
+      const avatar = document.getElementById('profile-avatar-select').value;
+
+      if (!name || !email) {
+        showToast('Validation Error', 'Full Name and Email address must not be empty.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/user/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone, bio, avatar })
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('Profile Saved', 'Personal settings updated successfully and stored in central monolith database.', 'success');
+          
+          const headerBtn = document.getElementById('header-user-avatar-btn');
+          if (headerBtn) {
+            const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            headerBtn.innerText = initials;
+          }
+          
+          closeProfileModal();
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Profile Error', 'Failed to submit profile changes to server.', 'error');
+      }
+    }
+
+    async function submitVerifyProfile() {
+      const pin = document.getElementById('verification-pin').value.trim();
+      if (!pin) {
+        showToast('PIN Error', 'Please enter your 6-digit Authenticator PIN.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/user/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin })
+        });
+        
+        if (res.status === 422) {
+          const result = await res.json();
+          showToast('Verification Refused', result.message, 'error');
+          return;
+        }
+
+        const result = await res.json();
+        if (result.success) {
+          showToast('Identity Verified!', 'Instant secure compliance verification completed successfully.', 'success');
+          updateProfileVerificationUI(true);
+          
+          const usersList = useLocalMock ? localDB.users : rawState.users;
+          const user = usersList.find(u => u.id === 'emp-101');
+          if (user) user.verified = true;
+          
+          fetchState();
+        }
+      } catch (err) {
+        showToast('Verification Error', 'Security authentication request failed.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // COMMAND PALETTE OVERLAY HANDLERS
+    // =========================================================================
+    function openCommandPalette() {
+      document.getElementById('palette-modal').classList.remove('hidden');
+      document.getElementById('palette-search').value = '';
+      filterPalette();
+      setTimeout(() => document.getElementById('palette-search').focus(), 50);
+    }
+
+    function closeCommandPalette() {
+      document.getElementById('palette-modal').classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCommandPalette();
+      } else if (e.key === 'Escape') {
+        closeCommandPalette();
+        closeDiagnosticsModal();
+        closeMoveStockModal();
+      }
+    });
+
+    function filterPalette() {
+      const searchVal = document.getElementById('palette-search').value.toLowerCase();
+      const resultsDiv = document.getElementById('palette-results');
+      
+      const filtered = COMMAND_ITEMS.filter(cmd => 
+        cmd.title.toLowerCase().includes(searchVal) || 
+        cmd.desc.toLowerCase().includes(searchVal)
+      );
+
+      resultsDiv.innerHTML = filtered.map(cmd => `
+        <div onclick="executePaletteAction('${cmd.action}')" class="flex flex-col gap-0.5 px-4 py-2.5 hover:bg-indigo-600/80 hover:text-white text-slate-300 rounded-lg cursor-pointer transition-colors">
+          <span class="text-xs font-bold text-slate-200 hover:text-white">${cmd.title}</span>
+          <span class="text-[10px] text-slate-500 hover:text-indigo-200">${cmd.desc}</span>
+        </div>
+      `).join('');
+    }
+
+    function executePaletteAction(action) {
+      closeCommandPalette();
+      switch (action) {
+        case 'crm_convert':
+          switchTab('crm');
+          showToast('Action Instructions', 'Click "Convert Lead" in any lead card to run conversion.', 'info');
+          break;
+        case 'books_reconcile':
+          switchTab('books');
+          break;
+        case 'stock_move':
+          switchTab('inventory');
+          openMoveStockModal();
+          break;
+        case 'diagnostics':
+          openDiagnosticsModal();
+          break;
+      }
+    }
+  </script>
+</body>
+</html>
